@@ -3,319 +3,616 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>日志分析工具</title>
+<title>日志分析工具 · log-kb-lite</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f6f8fb;color:#1a2332}
-.header{max-width:1120px;margin:0 auto;padding:24px 20px 8px}
+*{box-sizing:border-box}
+:root{--bg:#f6f8fb;--card:#fff;--line:#e5e9f1;--ink:#1a2332;--mute:#5a6d8a;--blue:#1a4de0;--blue2:#eef2ff;--err:#d93a3a;--warn:#e69a1a;--ok:#1f9d55;--gray:#b8c3d4}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+.header{padding:24px 0 6px}
 .h1{font-size:26px;font-weight:900}
-.sub{color:#5a6d8a;margin-top:6px;line-height:1.6;font-size:13px}
-.card{max-width:1120px;margin:14px auto;background:#fff;border:1px solid #e5e9f1;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(20,40,80,.06)}
-.steps{display:flex;gap:0;border-bottom:1px solid #eef2f7;background:#fbfdff}
-.step{flex:1;padding:12px 10px;text-align:center;font-size:13px;color:#6b7d9a;border-bottom:2px solid transparent;cursor:pointer}
-.step.active{color:#0f3bd1;border-color:#1a4de0;background:#f0f4ff;font-weight:700}
-.pane{display:none;padding:18px}
-.pane.active{display:block}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.box{border:1px solid #e6ebf2;border-radius:12px;padding:14px;background:#fbfdff}
-.box h3{margin:0 0 8px;font-size:13px;color:#22324d}
+.sub{color:var(--mute);margin-top:6px;line-height:1.7;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(20,40,80,.06);margin:14px 0;overflow:hidden}
+.steps{display:flex;border-bottom:1px solid #eef2f7;background:#fbfdff}
+.step{flex:1;padding:12px 6px;text-align:center;font-size:13px;color:#6b7d9a;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;font:inherit}
+.step.active{color:#0f3bd1;border-bottom-color:var(--blue);background:#f0f4ff;font-weight:700}
+.step small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.pane{display:none;padding:18px}.pane.active{display:block}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.box{border:1px solid #e6ebf2;border-radius:12px;padding:14px;background:#fbfdff;min-width:0}
+.box h3{margin:0 0 8px;font-size:14px;color:#22324d;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .small{font-size:12px;color:#6b7d9a;line-height:1.7}
-.input,.textarea,.select{width:100%;background:#fff;border:1px solid #d9e1ee;color:#1a2332;border-radius:10px;padding:9px 11px;font-size:13px}
-.textarea{min-height:100px}
-.btn{border:0;background:#1a4de0;color:#fff;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}
-.btn.ghost{background:#eef2ff;color:#1a4de0}
+.input,.textarea,.select{width:100%;background:#fff;border:1px solid #d9e1ee;color:var(--ink);border-radius:10px;padding:9px 11px;font:inherit;font-size:13px}
+.textarea{min-height:160px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font:inherit;font-size:13px}
+.btn.ghost{background:var(--blue2);color:var(--blue)}
 .btn.line{background:#fff;border:1px solid #d9e1ee;color:#334763}
-.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tw{overflow-x:auto}
 .table{width:100%;border-collapse:collapse;font-size:12px}
-.table th, .table td{border:1px solid #e6ebf2;padding:8px;text-align:left}
-.table th{background:#f3f6fb}
-.tag{font-size:11px;padding:4px 8px;border-radius:999px;background:#eef2ff;border:1px solid #d9e1ee;color:#1a4de0}
-.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.kpi .box{text-align:center}
-.kpi b{font-size:20px}
-.log{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#0b1220;color:#cfe0ff;border-radius:10px;padding:12px;max-height:300px;overflow:auto;white-space:pre-wrap}
-.pill{font-size:11px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid #d9e1ee}
+.table th,.table td{border-bottom:1px solid #edf1f7;padding:7px 8px;text-align:left;vertical-align:top}
+.table th{background:#f3f6fb;font-weight:700;white-space:nowrap}
+.table a{color:var(--blue)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--blue2);border:1px solid #d9e1ee;color:var(--blue);font-weight:600}
+.lv{display:inline-block;min-width:46px;text-align:center;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:#eef1f6;color:#58677f}
+.lv.FATAL{background:#5c1010;color:#fff}.lv.ERROR{background:#fde8e8;color:var(--err)}.lv.WARN{background:#fff3dc;color:#a8650a}.lv.INFO{background:#e8f6ee;color:var(--ok)}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi .box{text-align:center;padding:12px 8px}
+.kpi b{display:block;font-size:22px;margin-top:2px}
+.kpi .small{line-height:1.4}
+.kpi .hint{font-size:11px;color:var(--mute)}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:11px;background:#0b1220;color:#cfe0ff;border-radius:10px;padding:12px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+.ins{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ins li{background:#fff;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.6;border:1px solid #edf1f7;border-left:4px solid var(--gray)}
+.ins li.bad{border-left-color:var(--err)}.ins li.warn{border-left-color:var(--warn)}.ins li.info{border-left-color:var(--blue)}
+.ins .kind{font-size:11px;font-weight:700;margin-right:6px}
+.ins li.bad .kind{color:var(--err)}.ins li.warn .kind{color:#a8650a}.ins li.info .kind{color:var(--blue)}
+.ins a{color:var(--blue);cursor:pointer;margin-left:8px;font-size:12px;white-space:nowrap;text-decoration:underline}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+svg text{font-size:10px;fill:#6b7d9a}
+.chart-bar{cursor:pointer}
+.chart-bar:hover rect{opacity:.8}
+.filters{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.6fr auto;gap:8px;align-items:end}
+.fld label{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;background:#fff5e6;border:1px solid #f1d6a8;color:#8a5a0c;border-radius:999px;padding:3px 10px}
+.chip button{border:0;background:none;cursor:pointer;color:inherit;font-weight:700;margin-left:4px}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.extra{font-size:11px;color:var(--mute)}
+.ruleRow{display:grid;grid-template-columns:1fr 2fr auto auto auto;gap:6px;margin:6px 0}
+.empty{padding:30px;text-align:center;color:var(--mute);font-size:13px}
+.msg{font-size:12px;margin-top:8px;min-height:18px;color:var(--mute)}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+#toTop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:20px;box-shadow:0 6px 18px rgba(26,77,224,.35);cursor:pointer;display:none;z-index:9}
+#toTop.show{display:block}
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .kpi{grid-template-columns:repeat(2,1fr)}
+  .kpi .box:last-child{grid-column:1/-1}
+  #tl svg{min-width:680px}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .fld.q{grid-column:1/-1}
+  .ruleRow{grid-template-columns:1fr auto auto auto}
+  .ruleRow .kw{grid-column:1/-1;order:3}
+  .step{font-size:12px;padding:10px 2px}.step small{display:none}
+  .pane{padding:12px}
+  .h1{font-size:22px}
+  .wrap{padding:0 10px}
+}
+@media print{.steps,#toTop,.noprint{display:none!important}.pane{display:block!important}}
 </style>
 </head>
 <body>
+<div class="wrap">
 <div class="header">
   <div class="h1">日志分析工具</div>
-  <div class="sub">使用指引：① 导入语料（.md/.txt/.csv）② 配置分类与关键字 ③ 导入日志并分析 ④ 在结果页验收并导出。数据仅存于浏览器本地，刷新不上传。</div>
+  <div class="sub">把一大堆日志变成看得懂的结论：<b>什么时候出的问题、最多的是哪类错误、知识库里有没有处理办法</b>。相似的日志自动归成一组，规则命中的自动分类，人工可改可验收，最后导出 CSV。<br/>全部在浏览器里完成，日志不会上传到任何服务器。</div>
 </div>
-<div class="card">
-  <div class="steps">
-    <div class="step active" data-t="s1">① 语料导入</div>
-    <div class="step" data-t="s2">② 关键字与分类</div>
-    <div class="step" data-t="s3">③ 日志分析</div>
-    <div class="step" data-t="s4">④ 结果与验收</div>
-  </div>
 
-  <!-- S1 -->
-  <div id="s1" class="pane active">
+<div class="card">
+  <nav class="steps" role="tablist">
+    <button class="step" data-t="s1" role="tab">① 知识库<small>处理经验</small></button>
+    <button class="step" data-t="s2" role="tab">② 分类规则<small>关键字 → 分类</small></button>
+    <button class="step" data-t="s3" role="tab">③ 导入日志<small>文件或粘贴</small></button>
+    <button class="step" data-t="s4" role="tab">④ 分析结果<small>结论 · 时间线 · 明细</small></button>
+  </nav>
+
+  <!-- S1 knowledge base -->
+  <section id="s1" class="pane">
     <div class="grid">
       <div class="box">
-        <h3>导入语料（知识库）</h3>
-        <div class="small">支持 .md / .txt / .csv 批量导入，每行一条语料。示例：告警描述、历史处置、SOP 片段。导入后可在右侧管理。</div>
+        <h3>导入知识库（处理经验）</h3>
+        <div class="small">每行一条：问题现象 + 处理办法，例如「VDI agent 503 超时 重启 vdi-agent 服务可恢复」。分析时，错误日志会自动找最相近的一条作为建议（至少 2 个词相同才算）。支持 .md / .txt / .csv。</div>
         <div style="height:8px"></div>
         <input type="file" id="f1" accept=".md,.txt,.csv" multiple class="input"/>
         <div style="height:8px"></div>
-        <div class="row"><button class="btn" onclick="loadSampleKB()">加载示例语料 12 条</button><button class="btn line" onclick="clearKB()">清空语料</button><button class="btn ghost" onclick="exportKB()">导出语料</button></div>
-        <div style="height:8px"></div>
-        <label class="small">手动追加一条</label><input id="kbOne" class="input" placeholder="例：VDI agent 503 超时 重启服务可恢复"/>
-        <div style="height:6px"></div><button class="btn line" onclick="addKBOne()">追加</button>
-      </div>
-      <div class="box">
-        <h3>当前语料 <span id="kbCount" class="tag">0 条</span></h3>
-        <div id="kbList" class="log">暂无语料，请导入或加载示例。</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- S2 -->
-  <div id="s2" class="pane">
-    <div class="grid">
-      <div class="box">
-        <h3>自定义关键字 → 问题分类</h3>
-        <div class="row" style="margin-bottom:8px">
-          <label class="small">匹配模式 <select id="matchMode" class="select" style="width:auto"><option value="contains">包含匹配（默认）</option><option value="word">词边界 \b（防子串误判）</option><option value="regex">正则 RegExp</option></select></label>
-          <span class="small">优先级：列表从上到下，越上越先命中 · 可用↑↓调整</span>
-        </div>
-        <div class="small">为每个分类配置关键字（逗号分隔），按当前匹配模式命中分类。已内置 4 类，可新增 / 编辑 / 删除，支持 ↑↓ 调整顺序。</div>
-        <div id="rules"></div>
+        <div class="row"><button class="btn" id="kbSample">加载示例 12 条</button><button class="btn line" id="kbClear">清空</button><button class="btn ghost" id="kbExport">导出</button></div>
         <div style="height:10px"></div>
-        <div class="row"><input id="newCat" class="input" style="flex:1" placeholder="新分类名 如：数据库"/><input id="newKw" class="input" style="flex:1.6" placeholder="关键字逗号分隔 如：deadlock,slow query,PG"/><button class="btn" onclick="addRule()">新增分类</button></div>
+        <div class="row"><input id="kbOne" class="input" style="flex:1;min-width:180px" placeholder="手动加一条，例：SSL 证书过期 重新签发"/><button class="btn line" id="kbAdd">添加</button></div>
+        <div class="msg" id="kbMsg"></div>
       </div>
       <div class="box">
-        <h3>分类说明</h3>
-        <div class="small">
-          • 按列表顺序匹配，命中即归类，未命中归“未分类”<br/>
-          • 关键字不区分大小写<br/>
-          • 语料仅在结果中关联展示
-        </div>
-        <div style="height:8px"></div>
-        <button class="btn line" onclick="resetRules()">恢复默认 4 类示例</button>
+        <h3>当前知识库 <span id="kbCount" class="tag">0 条</span></h3>
+        <div id="kbList" class="log">还没有内容，导入文件或加载示例。</div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- S3 -->
-  <div id="s3" class="pane">
+  <!-- S2 rules -->
+  <section id="s2" class="pane">
     <div class="grid">
       <div class="box">
-        <h3>导入待分析日志</h3>
-        <div class="small">支持批量导入 .log/.txt/.csv，或直接粘贴。每行视为一条日志。</div>
+        <h3>关键字 → 分类</h3>
+        <div class="row" style="margin-bottom:6px">
+          <label class="small">匹配方式
+            <select id="matchMode" class="select" style="width:auto">
+              <option value="contains">包含（默认）</option>
+              <option value="word">整词（避免 red 命中 expired）</option>
+              <option value="regex">正则表达式</option>
+            </select></label>
+        </div>
+        <div class="small">从上往下比对日志内容（不含前面的时间和级别），第一个命中的规则决定分类；都没命中就是「未分类」。关键字用逗号分开，不分大小写。</div>
+        <div id="rules"></div>
+        <div style="height:8px"></div>
+        <div class="ruleRow" style="grid-template-columns:1fr 2fr auto">
+          <input id="newCat" class="input" placeholder="新分类，例：数据库"/>
+          <input id="newKw" class="input kw" placeholder="关键字，例：deadlock,slow query"/>
+          <button class="btn" id="ruleAdd">新增</button>
+        </div>
+        <div class="msg" id="ruleMsg"></div>
+      </div>
+      <div class="box">
+        <h3>小提示</h3>
+        <div class="small">
+          • 顺序就是优先级，用 ↑ ↓ 调整。<br/>
+          • 「包含」最宽松：关键字 red 也会命中 expired。想更准就选「整词」。<br/>
+          • 不知道该加什么关键字？先分析一次，在结果页「相似日志」里，没分类的组旁边有「建分类」，会自动填好关键字建议。<br/>
+          • 改完规则后到「分析结果」点「重新分析」即可。
+        </div>
+        <div style="height:10px"></div>
+        <button class="btn line" id="ruleReset">恢复默认 5 类</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 logs -->
+  <section id="s3" class="pane">
+    <div class="grid">
+      <div class="box">
+        <h3>导入日志</h3>
+        <div class="small">.log / .txt / .csv 可多选，也可以直接粘贴。认得这些时间格式：2026-09-17 10:02:03、2026-09-17T10:02:03Z、Sep 17 10:02:03（syslog）、[17/Sep/2026:10:02:03 +0800]（nginx）、Unix 时间戳。Java 堆栈（at ...）会并到上一行。</div>
+        <div style="height:8px"></div>
         <input type="file" id="f2" accept=".log,.txt,.csv" multiple class="input"/>
         <div style="height:8px"></div>
-        <textarea id="rawLogs" class="textarea" placeholder="粘贴日志，每行一条&#10;例：2026-09-17 10:02 VDI agent error 503 timeout&#10;2026-09-17 10:05 Kafka consumer lag 15000 partition 3"></textarea>
+        <textarea id="rawLogs" class="textarea" placeholder="把日志粘贴到这里，每行一条"></textarea>
+        <div class="small" id="rawInfo"></div>
         <div style="height:8px"></div>
-        <div class="row"><button class="btn" onclick="analyze()">开始分析</button><button class="btn line" onclick="loadSampleLogs()">加载示例日志 10 条</button><button class="btn ghost" onclick="clearLogs()">清空日志</button></div>
+        <div class="row"><button class="btn" id="runBtn">开始分析</button><button class="btn ghost" id="logSample">加载示例日志（6 小时，含一次故障）</button><button class="btn line" id="logClear">清空</button></div>
+        <div class="msg" id="logMsg"></div>
       </div>
       <div class="box">
         <h3>分析设置</h3>
-        <div class="small">按已配置的分类与关键字对日志进行分类，生成统计与明细。</div>
-        <label class="small"><input type="checkbox" id="useKB" checked/> 在结果中关联语料（命中关键字时展示相关语料）</label>
-        <div style="height:8px"></div>
+        <label class="small"><input type="checkbox" id="useKB" checked/> 给错误和已分类的日志找知识库建议</label>
+        <div style="height:10px"></div>
+        <div class="small">
+          分析会做这几件事：<br/>
+          1. 认出每行的时间和级别（ERROR / WARN / INFO…）<br/>
+          2. 把只差数字、IP、ID 的日志归成同一组（「相似日志」）<br/>
+          3. 按规则分类，按知识库给建议<br/>
+          4. 按时间切段，找出比平时多很多的时段<br/><br/>
+          5 万行大约 1–3 秒。日志超过 2 MB 时不会存进浏览器，刷新后要重新导入。
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- S4 -->
-  <div id="s4" class="pane">
-    <div class="kpi">
-      <div class="box"><div class="small">日志总量</div><b id="k1">0</b></div>
-      <div class="box"><div class="small">已分类</div><b id="k2">0</b></div>
-      <div class="box"><div class="small">未分类</div><b id="k3">0</b></div>
-      <div class="box"><div class="small">分类数</div><b id="k4">0</b></div>
-    </div>
-    <div class="grid" style="margin-top:12px">
-      <div class="box">
-        <h3>分类统计</h3>
-        <table class="table" id="statTbl"><tr><th>分类</th><th>数量</th><th>占比</th></tr></table>
+  <!-- S4 results -->
+  <section id="s4" class="pane">
+    <div id="noRes" class="empty">还没有结果。去「③ 导入日志」加载示例或导入自己的日志，然后点「开始分析」。</div>
+    <div id="res" hidden>
+      <div class="row noprint" style="justify-content:space-between;margin-bottom:10px">
+        <div class="small" id="resMeta"></div>
+        <div class="row"><button class="btn line sm" id="rerun">按当前规则重新分析</button><button class="btn line sm" id="printBtn">打印 / 存 PDF</button></div>
       </div>
-      <div class="box">
-        <h3>验收操作</h3>
-        <div class="small">对结果进行验收：确认会进入“已验收”，有误可改分类。支持导出验收后结果。</div>
-        <div style="height:8px"></div>
-        <div class="row"><button class="btn" onclick="acceptAll()">一键全部验收</button><button class="btn line" onclick="exportResult()">导出结果 CSV</button></div>
-        <div style="height:8px"></div><span id="accInfo" class="tag">已验收 0 / 0</span>
+      <div class="kpi" id="kpi"></div>
+
+      <div class="box" style="margin-top:12px">
+        <h3>结论 <span class="small">（根据数据自动算出）</span></h3>
+        <ul class="ins" id="insights"></ul>
+      </div>
+
+      <div class="box" style="margin-top:12px" id="tlBox">
+        <h3>时间线 <span class="small" id="tlNote"></span></h3>
+        <div class="legend"><span><i style="background:var(--err)"></i>错误 ERROR/FATAL</span><span><i style="background:var(--warn)"></i>警告 WARN</span><span><i style="background:var(--gray)"></i>其他</span><span><i style="background:none;border:2px dashed var(--err)"></i>突增时段</span><span>点柱子只看那一段</span></div>
+        <div id="tl" class="tw" style="margin-top:6px"></div>
+      </div>
+
+      <div class="grid" style="margin-top:12px">
+        <div class="box"><h3>按分类</h3><div class="tw"><table class="table" id="catTbl"></table></div></div>
+        <div class="box"><h3>按级别</h3><div class="tw"><table class="table" id="lvTbl"></table></div></div>
+      </div>
+
+      <div class="box" style="margin-top:12px">
+        <h3>相似日志 TOP <span class="small">只差数字 / IP / ID 的算一组；&lt;NUM&gt; &lt;IP&gt; &lt;*&gt; 是被替换掉的变化部分</span></h3>
+        <div class="tw"><table class="table" id="grpTbl"></table></div>
+        <div class="row" style="margin-top:8px"><button class="btn line sm" id="grpMore"></button><button class="btn ghost sm" id="grpCsv">导出相似日志 CSV</button></div>
+      </div>
+
+      <div class="box" style="margin-top:12px" id="detailBox">
+        <h3>明细与验收 <span class="tag" id="accInfo"></span></h3>
+        <div class="filters">
+          <div class="fld"><label for="fCat">分类</label><select id="fCat" class="select"></select></div>
+          <div class="fld"><label for="fLv">级别</label><select id="fLv" class="select"></select></div>
+          <div class="fld"><label for="fAcc">验收</label><select id="fAcc" class="select"><option value="">全部</option><option value="no">未验收</option><option value="yes">已验收</option></select></div>
+          <div class="fld q"><label for="fQ">搜索</label><input id="fQ" class="input" placeholder="日志里的任意文字"/></div>
+          <div class="fld"><button class="btn line" id="fReset">清除筛选</button></div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm" id="accView">把筛出来的都标为已验收</button>
+          <button class="btn ghost sm" id="csvBtn">导出明细 CSV</button>
+          <span class="small" id="viewInfo"></span>
+        </div>
+        <div class="tw" style="margin-top:8px"><table class="table" id="resTbl"></table></div>
+        <div class="pager" id="pager"></div>
       </div>
     </div>
-    <div class="box" style="margin-top:12px">
-      <h3>明细与验收</h3>
-      <table class="table" id="resTbl"><tr><th>#</th><th>日志</th><th>命中关键字</th><th>分类</th><th>关联语料</th><th>验收</th></tr></table>
-    </div>
-  </div>
+  </section>
 </div>
+<div class="sub" style="padding-bottom:30px">所有数据只在本机浏览器里。示例日志和知识库都是虚构的。</div>
+</div>
+<button id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
 
-<div class="header small">提示：所有数据仅存于浏览器本地，支持导入/导出与结果 CSV 导出。</div>
-
+<script src="core.js"></script>
 <script>
-const LS_KB='lk_kb_v2', LS_RULES='lk_rules_v2', LS_LOGS='lk_logs_v2', LS_RES='lk_res_v2';
-const $=s=>document.querySelector(s);
-document.querySelectorAll('.step').forEach(s=>s.addEventListener('click',()=>{
-  document.querySelectorAll('.step').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
-  s.classList.add('active'); document.getElementById(s.dataset.t).classList.add('active');
-}));
-function loadKB(){ try{return JSON.parse(localStorage.getItem(LS_KB)||'[]')}catch(e){return []} }
-function saveKB(a){ localStorage.setItem(LS_KB, JSON.stringify(a)); renderKB(); }
-function renderKB(){
-  const a=loadKB(); $('#kbCount').textContent=a.length+' 条';
-  $('#kbList').textContent = a.length? a.map((x,i)=>`${i+1}. ${x}`).join('\n') : '暂无语料，请导入或加载示例。';
-}
-function loadSampleKB(){
-  const sample=[
-    'VDI agent 503 超时 重启 vdi-agent 服务可恢复',
-    'Kafka consumer lag 堆积 检查 partition 与消费速率',
-    'ES cluster red 分片未分配 重启异常节点',
-    'PG slow query 超 2s 需加索引',
-    '登录失败 账号锁定 重置密码',
-    '云桌面卡顿 CPU 85% 扩容或迁移',
-    '网络超时 网关 504 检查代理',
-    'SSL 证书过期 重新签发',
-    '工单返单 跨部门流转超时',
-    'Bug 阻塞 需提研发单',
-    '自助可拦截 前置校验缺失',
-    '计费账单异常 对账流程'
-  ]; saveKB(sample);
-}
-function clearKB(){ if(confirm('清空语料？')) saveKB([]); }
-function exportKB(){
-  const a=loadKB(); if(!a.length) return alert('无语料');
-  const blob=new Blob([a.join('\n')],{type:'text/plain'}); const url=URL.createObjectURL(blob);
-  const ah=document.createElement('a'); ah.href=url; ah.download='corpus.txt'; ah.click(); URL.revokeObjectURL(url);
-}
-function addKBOne(){
-  const v=$('#kbOne').value.trim(); if(!v) return; const a=loadKB(); a.push(v); saveKB(a); $('#kbOne').value='';
-}
-$('#f1').addEventListener('change', async e=>{
-  const files=[...e.target.files]; let a=loadKB();
-  for(const f of files){ const t=await f.text(); t.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>a.push(s)); }
-  saveKB(a); e.target.value='';
-});
+(function () {
+'use strict';
+const C = window.LogCore;
+const LS = { kb: 'lk_kb_v2', rules: 'lk_rules_v3', mode: 'lk_mode_v3', useKB: 'lk_usekb_v3', logs: 'lk_logs_v3', edits: 'lk_edits_v3', tab: 'lk_tab_v3' };
+const MAX_STORE = 2 * 1024 * 1024;
+const PAGE = 100;
+const UNCAT = '未分类';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + '%' : '-');
+const isErr = (l) => l === 'ERROR' || l === 'FATAL';
 
-function loadRules(){ try{return JSON.parse(localStorage.getItem(LS_RULES)||'null')}catch(e){return null} }
-function saveRules(r){ localStorage.setItem(LS_RULES, JSON.stringify(r)); renderRules(); }
-function defaultRules(){ return [
-  {cat:'故障类', kws:['503','超时','error','失败','red','卡顿']},
-  {cat:'技术支持类', kws:['kafka','lag','partition','consumer']},
-  {cat:'咨询类', kws:['咨询','如何','怎么','计费']},
-  {cat:'Bug阻塞', kws:['bug','阻塞','deadlock']},
-] }
-function renderRules(){
-  let r=loadRules(); if(!r){ r=defaultRules(); saveRules(r); }
-  const el=$('#rules'); el.innerHTML='';
-  r.forEach((row,i)=>{
-    const d=document.createElement('div'); d.className='row'; d.style.margin='6px 0';
-    d.innerHTML=`<input class="input" style="flex:1" value="${row.cat}" onchange="editCat(${i},this.value)"><input class="input" style="flex:2" value="${row.kws.join(',')}" onchange="editKw(${i},this.value)"><button class="btn line" onclick="moveRule(${i},-1)">↑</button><button class="btn line" onclick="moveRule(${i},1)">↓</button><button class="btn line" onclick="delRule(${i})">删除</button>`;
-    el.appendChild(d);
+// ---------- storage (never throws) ----------
+function load(key, def) { try { const v = localStorage.getItem(key); return v == null ? def : JSON.parse(v); } catch { return def; } }
+function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; } }
+function drop(key) { try { localStorage.removeItem(key); } catch {} }
+function say(id, text, kind) { const el = $(id); el.textContent = text; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+// two-click confirm for destructive buttons (no blocking dialogs)
+function confirmClick(btn, fn) {
+  const label = btn.textContent;
+  btn.addEventListener('click', () => {
+    if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; fn(); return; }
+    btn.dataset.armed = '1'; btn.textContent = '再点一次确认';
+    setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; } }, 3000);
   });
 }
-function editCat(i,v){ const r=loadRules(); r[i].cat=v.trim()||r[i].cat; saveRules(r); }
-function editKw(i,v){ const r=loadRules(); r[i].kws=v.split(',').map(s=>s.trim()).filter(Boolean); saveRules(r); }
-function delRule(i){ const r=loadRules(); r.splice(i,1); saveRules(r); }
-function moveRule(i,dir){ const r=loadRules(); const j=i+dir; if(j<0||j>=r.length) return; const tmp=r[i]; r[i]=r[j]; r[j]=tmp; saveRules(r); }
-function addRule(){
-  const c=$('#newCat').value.trim(), k=$('#newKw').value.trim();
-  if(!c) return alert('填分类名');
-  const r=loadRules(); r.push({cat:c, kws:k?k.split(',').map(s=>s.trim()).filter(Boolean):[]}); saveRules(r);
-  $('#newCat').value=''; $('#newKw').value='';
-}
-function resetRules(){ localStorage.removeItem(LS_RULES); renderRules(); }
 
-function loadLogs(){ try{return JSON.parse(localStorage.getItem(LS_LOGS)||'[]')}catch(e){return []} }
-function saveLogs(a){ localStorage.setItem(LS_LOGS, JSON.stringify(a)); }
-$('#f2').addEventListener('change', async e=>{
-  const files=[...e.target.files]; let txt='';
-  for(const f of files){ txt+= await f.text() + '\n'; }
-  $('#rawLogs').value = ($('#rawLogs').value + '\n' + txt).trim();
-  e.target.value='';
+// ---------- tabs ----------
+function tab(id) {
+  document.querySelectorAll('.step').forEach((x) => x.classList.toggle('active', x.dataset.t === id));
+  document.querySelectorAll('.pane').forEach((x) => x.classList.toggle('active', x.id === id));
+  save(LS.tab, id);
+}
+document.querySelectorAll('.step').forEach((s) => s.addEventListener('click', () => tab(s.dataset.t)));
+function goDetail() { renderFilters(); renderDetail(); $('#detailBox').scrollIntoView({ behavior: 'smooth' }); }
+
+// ---------- knowledge base ----------
+const SAMPLE_KB = [
+  'VDI agent 503 超时 重启 vdi-agent 服务可恢复', 'Kafka consumer lag 堆积 检查 partition 与消费速率', 'ES cluster red 分片未分配 重启异常节点',
+  'PG slow query 超 2s 需加索引', 'PG deadlock 死锁 检查事务顺序 缩短事务', '登录失败 账号锁定 重置密码', 'login failed wrong password 多次失败 检查是否被暴力破解',
+  '云桌面卡顿 CPU 85% 扩容或迁移', '网关 upstream timed out 检查后端服务和代理', 'SSL certificate expired 证书过期 重新签发', 'NullPointerException 空指针 提研发单 附堆栈',
+  '计费账单异常 对账流程',
+];
+const kb = () => load(LS.kb, []);
+function setKB(a, note) { if (!save(LS.kb, a)) return say('#kbMsg', '浏览器存储满了，没保存成功', 'err'); renderKB(); markStale(); if (note) say('#kbMsg', note, 'ok'); }
+function renderKB() {
+  const a = kb();
+  $('#kbCount').textContent = a.length + ' 条';
+  $('#kbList').textContent = a.length ? a.map((x, i) => `${i + 1}. ${x}`).join('\n') : '还没有内容，导入文件或加载示例。';
+}
+$('#kbSample').onclick = () => setKB(SAMPLE_KB.slice(), '已加载 12 条示例');
+confirmClick($('#kbClear'), () => setKB([], '已清空'));
+$('#kbExport').onclick = () => { const a = kb(); if (!a.length) return say('#kbMsg', '知识库是空的', 'err'); download('knowledge.txt', a.join('\n'), 'text/plain'); };
+$('#kbAdd').onclick = () => { const v = $('#kbOne').value.trim(); if (!v) return; setKB([...kb(), v], '已添加'); $('#kbOne').value = ''; };
+$('#kbOne').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#kbAdd').click(); });
+$('#f1').addEventListener('change', async (e) => {
+  const a = kb(); let n = 0;
+  for (const f of e.target.files) for (const s of (await f.text()).split(/\r?\n/)) { const t = s.replace(/^\s*(?:[-*#>]+|\d+[.)、])\s*/, '').trim(); if (t) { a.push(t); n++; } }
+  setKB(a, `导入 ${n} 条`); e.target.value = '';
 });
-function loadSampleLogs(){
-  $('#rawLogs').value = [
-    '2026-09-17 10:02 VDI agent error 503 timeout',
-    '2026-09-17 10:05 Kafka consumer lag 15000 partition 3',
-    '2026-09-17 10:07 PG slow query 3.2s deadlock detected',
-    '2026-09-17 10:10 用户咨询 计费账单如何对账',
-    '2026-09-17 10:12 登录失败 账号锁定',
-    '2026-09-17 10:15 ES cluster red 分片异常',
-    '2026-09-17 10:18 网络超时 网关 504',
-    '2026-09-17 10:20 云桌面卡顿 CPU 92%',
-    '2026-09-17 10:22 Bug 阻塞 需转研发',
-    '2026-09-17 10:25 咨询 如何重置密码'
-  ].join('\n');
-}
-function clearLogs(){ $('#rawLogs').value=''; localStorage.removeItem(LS_RES); renderRes([]); }
 
-function analyze(){
-  const raw=$('#rawLogs').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-  if(!raw.length) return alert('请导入或粘贴日志');
-  saveLogs(raw);
-  const rules=loadRules()||defaultRules();
-  const kb=loadKB();
-  const useKB=$('#useKB').checked;
-  const modeEl=document.getElementById('matchMode'); const mode=modeEl?modeEl.value:'contains';
-  function matchOne(line, kw, mode){
-    if(!kw) return false;
-    if(mode==='contains') return line.toLowerCase().includes(kw.toLowerCase());
-    if(mode==='word'){ const esc=kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); try{ return new RegExp('\\b'+esc+'\\b','i').test(line);} catch(e){ return line.toLowerCase().includes(kw.toLowerCase()); } }
-    if(mode==='regex'){ try{ return new RegExp(kw,'i').test(line);} catch(e){ return line.toLowerCase().includes(kw.toLowerCase()); } }
-    return false;
-  }
-  const res=raw.map((line,idx)=>{
-    let cat='未分类', hit='';
-    for(const r of rules){
-      const kw=r.kws.find(k=> matchOne(line, k, mode));
-      if(kw){ cat=r.cat; hit=kw; break; }
+// ---------- rules ----------
+const rules = () => load(LS.rules, null) || C.DEFAULT_RULES.map((r) => ({ cat: r.cat, kws: r.kws.slice() }));
+function setRules(r) { save(LS.rules, r); renderRules(); markStale(); }
+function renderRules() {
+  $('#rules').innerHTML = rules().map((r, i) => `<div class="ruleRow">
+    <input class="input" data-i="${i}" data-f="cat" value="${esc(r.cat)}" aria-label="分类名">
+    <input class="input kw" data-i="${i}" data-f="kws" value="${esc(r.kws.join(','))}" aria-label="关键字">
+    <button class="btn line sm" data-i="${i}" data-m="-1" title="上移">↑</button><button class="btn line sm" data-i="${i}" data-m="1" title="下移">↓</button><button class="btn line sm" data-i="${i}" data-del="1">删除</button></div>`).join('');
+}
+$('#rules').addEventListener('change', (e) => {
+  const t = e.target; if (!t.dataset.f) return;
+  const r = rules(); const i = +t.dataset.i;
+  if (t.dataset.f === 'cat') r[i].cat = t.value.trim() || r[i].cat; else r[i].kws = t.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+  setRules(r);
+});
+$('#rules').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  const r = rules(); const i = +t.dataset.i;
+  if (t.dataset.del) r.splice(i, 1);
+  else { const j = i + +t.dataset.m; if (j < 0 || j >= r.length) return; [r[i], r[j]] = [r[j], r[i]]; }
+  setRules(r);
+});
+$('#ruleAdd').onclick = () => {
+  const cat = $('#newCat').value.trim(), kws = $('#newKw').value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+  if (!cat) return say('#ruleMsg', '先填分类名', 'err');
+  if (!kws.length) return say('#ruleMsg', '至少填一个关键字', 'err');
+  const r = rules(); const ex = r.find((x) => x.cat === cat);
+  if (ex) ex.kws = [...new Set([...ex.kws, ...kws])]; else r.push({ cat, kws });
+  setRules(r); say('#ruleMsg', `已保存「${cat}」。到「④ 分析结果」点「重新分析」生效`, 'ok');
+  $('#newCat').value = ''; $('#newKw').value = '';
+};
+confirmClick($('#ruleReset'), () => { drop(LS.rules); renderRules(); markStale(); say('#ruleMsg', '已恢复默认 5 类', 'ok'); });
+$('#matchMode').value = load(LS.mode, 'contains');
+$('#matchMode').onchange = () => { save(LS.mode, $('#matchMode').value); markStale(); };
+$('#useKB').checked = load(LS.useKB, true);
+$('#useKB').onchange = () => { save(LS.useKB, $('#useKB').checked); markStale(); };
+
+// ---------- logs ----------
+function rawInfo() { const v = $('#rawLogs').value; const n = v ? v.split(/\r?\n/).filter((s) => s.trim()).length : 0; $('#rawInfo').textContent = n ? `${n.toLocaleString()} 行，${Math.max(1, Math.round(v.length / 1024))} KB` : ''; }
+$('#rawLogs').addEventListener('input', rawInfo);
+$('#f2').addEventListener('change', async (e) => {
+  let txt = '';
+  for (const f of e.target.files) txt += (await f.text()).replace(/\s+$/, '') + '\n';
+  $('#rawLogs').value = ($('#rawLogs').value.replace(/\s+$/, '') + '\n' + txt).trim();
+  e.target.value = ''; rawInfo(); say('#logMsg', '已导入，点「开始分析」', 'ok');
+});
+$('#logSample').onclick = () => {
+  $('#rawLogs').value = C.sampleLogs().join('\n'); rawInfo();
+  const addKb = !kb().length; if (addKb) setKB(SAMPLE_KB.slice());
+  say('#logMsg', `已加载示例日志${addKb ? '（知识库是空的，也加载了示例知识库）' : ''}，点「开始分析」`, 'ok');
+};
+confirmClick($('#logClear'), () => { $('#rawLogs').value = ''; rawInfo(); drop(LS.logs); drop(LS.edits); RES = null; renderRes(); say('#logMsg', '已清空', 'ok'); });
+
+// ---------- analysis ----------
+let RES = null; // { rows, groups, tl, ins, at, ms, stale }
+let lastText = null;
+const view = { cat: '', lv: '', acc: '', q: '', group: 0, from: null, to: null, page: 1, grpAll: false };
+
+function metaText() { return RES ? `分析于 ${C.fmtTime(RES.at)} · ${RES.rows.length.toLocaleString()} 条日志 · 用时 ${RES.ms} ms` : ''; }
+function renderMeta() { if (RES) $('#resMeta').innerHTML = esc(metaText()) + (RES.stale ? ' · <b style="color:#a8650a">规则或知识库改过了，点「重新分析」生效</b>' : ''); }
+function markStale() { if (RES) { RES.stale = true; renderMeta(); } }
+
+function run(lines, edits) {
+  const t0 = performance.now();
+  const res = C.analyze(lines, { rules: rules(), mode: $('#matchMode').value, kb: kb(), useKB: $('#useKB').checked });
+  for (const r of res.rows) r.cat0 = r.cat;
+  if (edits) for (const [i, e] of Object.entries(edits)) { const r = res.rows[+i]; if (r) { if (e.c) r.cat = e.c; if (e.a) r.accepted = true; } }
+  res.tl = C.timeline(res.rows);
+  res.ins = C.insights(res, res.tl);
+  res.at = new Date();
+  res.ms = Math.round(performance.now() - t0);
+  return res;
+}
+function analyzeNow() {
+  const text = $('#rawLogs').value;
+  const lines = text.split(/\r?\n/);
+  if (!lines.some((s) => s.trim())) { tab('s3'); return say('#logMsg', '还没有日志：导入文件、粘贴，或加载示例', 'err'); }
+  say('#logMsg', '分析中…');
+  $('#runBtn').disabled = true;
+  setTimeout(() => {
+    try {
+      // same logs as before → keep the manual category changes and acceptance
+      const keep = RES && text === lastText ? editsOf(RES) : null;
+      RES = run(lines, keep);
+      lastText = text;
+      const stored = text.length <= MAX_STORE && save(LS.logs, text);
+      if (!stored) drop(LS.logs);
+      if (keep) saveEdits(); else drop(LS.edits);
+      if (!keep) Object.assign(view, { cat: '', lv: '', acc: '', q: '', group: 0, from: null, to: null, page: 1, grpAll: false });
+      say('#logMsg', `完成：${RES.rows.length.toLocaleString()} 条，用时 ${RES.ms} ms${stored ? '' : '（日志较大，没存进浏览器，刷新后需要重新导入）'}`, 'ok');
+      renderRes(); tab('s4'); window.scrollTo(0, 0);
+    } catch (err) { say('#logMsg', '分析出错：' + err.message, 'err'); }
+    $('#runBtn').disabled = false;
+  }, 30);
+}
+$('#runBtn').onclick = analyzeNow;
+$('#rerun').onclick = analyzeNow;
+$('#printBtn').onclick = () => window.print();
+
+function editsOf(res) {
+  const e = {};
+  res.rows.forEach((r, i) => { if (r.accepted || r.cat !== r.cat0) e[i] = { c: r.cat !== r.cat0 ? r.cat : undefined, a: r.accepted || undefined }; });
+  return e;
+}
+function saveEdits() { save(LS.edits, editsOf(RES)); }
+
+// ---------- results ----------
+function catNames() { const s = new Set(rules().map((r) => r.cat)); for (const r of RES.rows) s.add(r.cat); s.add(UNCAT); return [...s]; }
+
+function renderRes() {
+  $('#noRes').hidden = !!RES; $('#res').hidden = !RES;
+  if (!RES) return;
+  renderMeta(); renderKpi(); renderIns(); renderTl(); renderTables(); renderGroups(); renderFilters(); renderDetail();
+}
+
+function renderKpi() {
+  const rows = RES.rows, tl = RES.tl;
+  const err = rows.filter((r) => isErr(r.level)).length;
+  const cls = rows.filter((r) => r.cat !== UNCAT).length;
+  const span = tl ? tl.last - tl.first : 0;
+  const spanTxt = !tl ? '无时间' : span >= 86400e3 ? (span / 86400e3).toFixed(1) + ' 天' : span >= 3600e3 ? (span / 3600e3).toFixed(1) + ' 小时' : Math.max(1, Math.round(span / 60e3)) + ' 分钟';
+  const k = [
+    ['日志条数', rows.length.toLocaleString(), tl ? `${tl.timed.toLocaleString()} 条认出了时间` : '没认出时间'],
+    ['错误', err.toLocaleString(), '占 ' + pct(err, rows.length)],
+    ['已分类', pct(cls, rows.length), `${cls.toLocaleString()} 条命中规则`],
+    ['相似日志组', RES.groups.length, '归并后要看的种类'],
+    ['时间跨度', spanTxt, tl ? `${C.fmtTime(tl.first)} 起` : '—'],
+  ];
+  $('#kpi').innerHTML = k.map(([a, b, c]) => `<div class="box"><div class="small">${a}</div><b>${esc(b)}</b><div class="hint">${esc(c)}</div></div>`).join('');
+}
+
+function renderIns() {
+  const kinds = { bad: '注意', warn: '重点', info: '提示' };
+  const list = RES.ins.length ? RES.ins : [{ kind: 'info', text: '没发现明显异常：没有突增时段，也没有错误日志。' }];
+  $('#insights').innerHTML = list.map((x, i) => `<li class="${x.kind}"><span class="kind">${kinds[x.kind]}</span>${esc(x.text)}${x.from ? `<a data-ins="${i}" data-act="time">看这一段</a>` : ''}${x.group ? `<a data-ins="${i}" data-act="group">看这组明细</a>` : ''}</li>`).join('');
+}
+$('#insights').addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-ins]'); if (!a) return;
+  const x = RES.ins[+a.dataset.ins];
+  resetView();
+  if (a.dataset.act === 'time') { view.from = x.from; view.to = x.to; } else view.group = x.group;
+  goDetail();
+});
+
+function renderTl() {
+  const tl = RES.tl;
+  $('#tlBox').hidden = !tl;
+  if (!tl) return;
+  const b = tl.buckets, W = 1000, H = 190, L = 34, B = 22, T = 8;
+  const max = Math.max(1, ...b.map((x) => x.total));
+  const bw = (W - L - 4) / b.length;
+  const y = (v) => T + (H - T - B) * (1 - v / max);
+  const spike = new Set([...tl.spikes, ...tl.errSpikes].map((x) => x.t.getTime()));
+  const sameDay = tl.first.toDateString() === tl.last.toDateString();
+  const lbl = (d) => (tl.size >= 86400e3 ? `${d.getMonth() + 1}/${d.getDate()}` : (sameDay ? '' : `${d.getMonth() + 1}/${d.getDate()} `) + C.fmtTime(d, false));
+  const every = Math.ceil(b.length / (sameDay ? 10 : 6));
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="每段时间的日志数量">`;
+  for (const f of [0, 0.5, 1]) { const v = Math.round(max * f); s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#edf1f7"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${v}</text>`; }
+  b.forEach((x, i) => {
+    const x0 = L + i * bw + 1, w = Math.max(1, bw - 2);
+    let acc = 0, g = '';
+    for (const [k, c] of [['other', 'var(--gray)'], ['WARN', 'var(--warn)'], ['ERROR', 'var(--err)']]) {
+      if (!x[k]) continue; const y1 = y(acc + x[k]), y0 = y(acc); g += `<rect x="${x0}" y="${y1}" width="${w}" height="${Math.max(0.5, y0 - y1)}" fill="${c}"/>`; acc += x[k];
     }
-    let kbHit='';
-    if(useKB && hit){ const f=kb.find(s=>s.toLowerCase().includes(hit.toLowerCase())); if(f) kbHit=f; }
-    return {idx:idx+1, line, cat, hit:hit||'-', kbHit:kbHit||'-', accepted:false};
+    if (spike.has(x.t.getTime())) g += `<rect x="${x0 - 1}" y="${T}" width="${w + 2}" height="${H - T - B}" fill="none" stroke="var(--err)" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+    const tip = `${lbl(x.t)}–${C.fmtTime(new Date(x.t.getTime() + tl.size), false)}：共 ${x.total} 条，错误 ${x.ERROR}，警告 ${x.WARN}`;
+    s += `<g class="chart-bar" data-i="${i}"><title>${esc(tip)}</title><rect x="${x0}" y="${T}" width="${w}" height="${H - T - B}" fill="transparent"/>${g}</g>`;
+    if (i % every === 0) s += `<text x="${x0 + w / 2}" y="${H - 6}" text-anchor="middle">${esc(lbl(x.t))}</text>`;
   });
-  localStorage.setItem(LS_RES, JSON.stringify(res));
-  // jump to s4
-  document.querySelectorAll('.step').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
-  document.querySelector('[data-t="s4"]').classList.add('active');
-  document.getElementById('s4').classList.add('active');
-  renderRes(res);
+  $('#tl').innerHTML = s + '</svg>';
+  const size = tl.size >= 86400e3 ? tl.size / 86400e3 + ' 天' : tl.size >= 3600e3 ? tl.size / 3600e3 + ' 小时' : tl.size / 60e3 + ' 分钟';
+  $('#tlNote').textContent = `每根柱子 = ${size}${tl.timed < RES.rows.length ? `；${RES.rows.length - tl.timed} 条没认出时间的不在图里` : ''}`;
 }
-function renderRes(res){
-  if(!res){ try{res=JSON.parse(localStorage.getItem(LS_RES)||'[]')}catch(e){res=[]} }
-  $('#k1').textContent=res.length;
-  const classified=res.filter(r=>r.cat!=='未分类').length;
-  $('#k2').textContent=classified; $('#k3').textContent=res.length-classified;
-  const cats=new Set(res.map(r=>r.cat)); $('#k4').textContent=cats.size;
-  // stat
-  const m={}; res.forEach(r=>m[r.cat]=(m[r.cat]||0)+1);
-  const tbl=$('#statTbl'); tbl.innerHTML='<tr><th>分类</th><th>数量</th><th>占比</th></tr>';
-  Object.entries(m).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
-    const tr=document.createElement('tr'); tr.innerHTML=`<td>${k}</td><td>${v}</td><td>${res.length?Math.round(v/res.length*100)+'%':'-'}</td>`; tbl.appendChild(tr);
-  });
-  // detail
-  const tb=$('#resTbl'); tb.innerHTML='<tr><th>#</th><th>日志</th><th>命中</th><th>分类</th><th>关联语料</th><th>验收</th></tr>';
-  const rules=loadRules()||defaultRules();
-  res.forEach((r,i)=>{
-    const tr=document.createElement('tr');
-    const opts=rules.map(x=>`<option ${x.cat===r.cat?'selected':''}>${x.cat}</option>`).join('')+`<option ${r.cat==='未分类'?'selected':''}>未分类</option>`;
-    tr.innerHTML=`<td>${r.idx}</td><td style="max-width:280px;word-break:break-all">${r.line}</td><td><span class="pill">${r.hit}</span></td><td><select class="select" onchange="changeCat(${i},this.value)">${opts}</select></td><td style="max-width:220px;word-break:break-all">${r.kbHit}</td><td><label><input type="checkbox" ${r.accepted?'checked':''} onchange="toggleAcc(${i},this.checked)"> 已验收</label></td>`;
-    tb.appendChild(tr);
-  });
-  const acc=res.filter(r=>r.accepted).length;
-  $('#accInfo').textContent=`已验收 ${acc} / ${res.length}`;
+$('#tl').addEventListener('click', (e) => {
+  const g = e.target.closest('.chart-bar'); if (!g) return;
+  const x = RES.tl.buckets[+g.dataset.i];
+  resetView(); view.from = x.t; view.to = new Date(x.t.getTime() + RES.tl.size);
+  goDetail();
+});
+
+function renderTables() {
+  const rows = RES.rows, n = rows.length;
+  const cat = {}, lv = {};
+  for (const r of rows) {
+    const c = (cat[r.cat] = cat[r.cat] || { n: 0, err: 0 }); c.n++; if (isErr(r.level)) c.err++;
+    lv[r.level || '-'] = (lv[r.level || '-'] || 0) + 1;
+  }
+  $('#catTbl').innerHTML = '<tr><th>分类</th><th class="num">条数</th><th class="num">占比</th><th class="num">其中错误</th><th></th></tr>' +
+    Object.entries(cat).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v.n}</td><td class="num">${pct(v.n, n)}</td><td class="num">${v.err}</td><td><a href="#" data-cat="${esc(k)}">看明细</a></td></tr>`).join('');
+  $('#lvTbl').innerHTML = '<tr><th>级别</th><th class="num">条数</th><th class="num">占比</th><th></th></tr>' +
+    [...C.LEVELS, '-'].filter((k) => lv[k]).map((k) => `<tr><td><span class="lv ${k}">${k === '-' ? '无级别' : k}</span></td><td class="num">${lv[k]}</td><td class="num">${pct(lv[k], n)}</td><td><a href="#" data-lv="${esc(k)}">看明细</a></td></tr>`).join('');
 }
-function changeCat(i,v){ const res=JSON.parse(localStorage.getItem(LS_RES)||'[]'); res[i].cat=v; localStorage.setItem(LS_RES, JSON.stringify(res)); renderRes(res); }
-function toggleAcc(i,c){ const res=JSON.parse(localStorage.getItem(LS_RES)||'[]'); res[i].accepted=c; localStorage.setItem(LS_RES, JSON.stringify(res)); renderRes(res); }
-function acceptAll(){ const res=JSON.parse(localStorage.getItem(LS_RES)||'[]'); res.forEach(r=>r.accepted=true); localStorage.setItem(LS_RES, JSON.stringify(res)); renderRes(res); }
-function exportResult(){
-  const res=JSON.parse(localStorage.getItem(LS_RES)||'[]'); if(!res.length) return alert('无结果');
-  const header=['序号','日志','命中关键字','分类','关联语料','已验收'];
-  const rows=res.map(r=>[r.idx, `"${r.line.replace(/"/g,'""')}"`, r.hit, r.cat, `"${r.kbHit.replace(/"/g,'""')}"`, r.accepted?'是':'否']);
-  const csv=[header.join(','), ...rows.map(r=>r.join(','))].join('\n');
-  const blob=new Blob(["\ufeff"+csv],{type:'text/csv'}); const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url; a.download='analysis_result.csv'; a.click(); URL.revokeObjectURL(url);
+for (const id of ['#catTbl', '#lvTbl']) $(id).addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a) return; e.preventDefault();
+  resetView(); if (a.dataset.cat !== undefined) view.cat = a.dataset.cat; else view.lv = a.dataset.lv;
+  goDetail();
+});
+
+function renderGroups() {
+  const tpls = RES.groups.map((x) => x.tpl);
+  const gs = view.grpAll ? RES.groups : RES.groups.slice(0, 15);
+  $('#grpTbl').innerHTML = '<tr><th class="num">次数</th><th>级别</th><th>分类</th><th>日志模板</th><th>首次 / 最后</th><th>知识库建议</th><th></th></tr>' +
+    gs.map((g) => {
+      const kws = g.cat === UNCAT ? C.suggestKeywords(g.tpl, 3, tpls) : [];
+      return `<tr><td class="num">${g.n}</td><td><span class="lv ${g.level}">${g.level === '-' ? '无' : g.level}</span></td><td style="white-space:nowrap">${esc(g.cat)}</td>
+      <td class="mono" style="min-width:240px">${esc(g.tpl)}</td><td style="white-space:nowrap">${g.first ? esc(C.fmtTime(g.first, false)) + ' / ' + esc(C.fmtTime(g.last, false)) : '-'}</td>
+      <td style="min-width:150px">${g.kb ? esc(g.kb) : '<span class="small">—</span>'}</td>
+      <td style="white-space:nowrap"><button class="btn line sm" data-g="${g.id}">看明细</button>${kws.length ? ` <button class="btn ghost sm" data-new="${g.id}" title="用 ${esc(kws.join(', '))} 新建分类">建分类</button>` : ''}</td></tr>`;
+    }).join('');
+  $('#grpMore').hidden = RES.groups.length <= 15;
+  $('#grpMore').textContent = view.grpAll ? '收起' : `显示全部 ${RES.groups.length} 组`;
 }
-renderKB(); renderRules(); renderRes();
+$('#grpMore').onclick = () => { view.grpAll = !view.grpAll; renderGroups(); };
+$('#grpTbl').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) { resetView(); view.group = +b.dataset.g; goDetail(); return; }
+  const g = RES.groups.find((x) => x.id === +b.dataset.new);
+  const tpls = RES.groups.map((x) => x.tpl);
+  $('#newCat').value = ''; $('#newKw').value = C.suggestKeywords(g.tpl, 3, tpls).join(',');
+  tab('s2'); $('#newCat').focus();
+  say('#ruleMsg', `关键字已按「${g.tpl}」填好，起个分类名再点「新增」`, 'ok');
+});
+$('#grpCsv').onclick = () => download('log_groups.csv', C.toCsv(['次数', '级别', '分类', '日志模板', '首次', '最后', '知识库建议', '示例原文'],
+  RES.groups.map((g) => [g.n, g.level, g.cat, g.tpl, C.fmtTime(g.first), C.fmtTime(g.last), g.kb || '', g.sample])), 'text/csv');
+
+// ---------- detail ----------
+function resetView() { Object.assign(view, { cat: '', lv: '', acc: '', q: '', group: 0, from: null, to: null, page: 1 }); }
+function renderFilters() {
+  $('#fCat').innerHTML = '<option value="">全部</option>' + catNames().map((c) => `<option ${c === view.cat ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  const lvs = [...C.LEVELS, '-'].filter((l) => RES.rows.some((r) => (r.level || '-') === l));
+  $('#fLv').innerHTML = '<option value="">全部</option>' + lvs.map((l) => `<option value="${l}" ${l === view.lv ? 'selected' : ''}>${l === '-' ? '无级别' : l}</option>`).join('');
+  $('#fAcc').value = view.acc; $('#fQ').value = view.q;
+  const chips = [];
+  if (view.group) { const g = RES.groups.find((x) => x.id === view.group); chips.push(['group', '相似组：' + (g ? (g.tpl.length > 60 ? g.tpl.slice(0, 60) + '…' : g.tpl) : view.group)]); }
+  if (view.from) chips.push(['time', `时间：${C.fmtTime(view.from)}–${C.fmtTime(view.to, false)}`]);
+  $('#chips').innerHTML = chips.map(([k, t]) => `<span class="chip">${esc(t)}<button data-chip="${k}" aria-label="去掉这个筛选">×</button></span>`).join('');
+}
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.chip === 'group') view.group = 0; else view.from = view.to = null; view.page = 1; renderFilters(); renderDetail(); });
+$('#fCat').onchange = () => { view.cat = $('#fCat').value; view.page = 1; renderDetail(); };
+$('#fLv').onchange = () => { view.lv = $('#fLv').value; view.page = 1; renderDetail(); };
+$('#fAcc').onchange = () => { view.acc = $('#fAcc').value; view.page = 1; renderDetail(); };
+let qTimer; $('#fQ').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { view.q = $('#fQ').value.trim(); view.page = 1; renderDetail(); }, 200); });
+$('#fReset').onclick = () => { resetView(); renderFilters(); renderDetail(); };
+
+function filtered() {
+  const q = view.q.toLowerCase();
+  return RES.rows.filter((r) => (!view.cat || r.cat === view.cat) && (!view.lv || (r.level || '-') === view.lv)
+    && (!view.acc || (view.acc === 'yes') === r.accepted) && (!view.group || r.group === view.group)
+    && (!view.from || (r.time && r.time >= view.from && r.time < view.to)) && (!q || r.line.toLowerCase().includes(q)));
+}
+function renderDetail() {
+  const list = filtered();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  if (view.page > pages) view.page = pages;
+  const part = list.slice((view.page - 1) * PAGE, view.page * PAGE);
+  const cats = catNames();
+  $('#resTbl').innerHTML = '<tr><th class="num">#</th><th>时间</th><th>级别</th><th>日志</th><th>分类</th><th>知识库建议</th><th>验收</th></tr>' +
+    (part.length ? part.map((r) => `<tr><td class="num">${r.idx}</td><td style="white-space:nowrap">${r.time ? esc(C.fmtTime(r.time, false)) : '-'}</td>
+      <td><span class="lv ${r.level || ''}">${r.level || '-'}</span></td>
+      <td class="mono" style="min-width:260px">${esc(r.line)}${r.extra ? `<div class="extra">+ ${r.extra} 行堆栈</div>` : ''}${r.hit ? `<div class="extra">命中关键字：${esc(r.hit)}</div>` : ''}</td>
+      <td><select class="select" data-r="${r.idx - 1}" style="min-width:96px" aria-label="分类">${cats.map((c) => `<option ${c === r.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></td>
+      <td style="min-width:160px">${r.kb ? esc(r.kb) : '<span class="small">—</span>'}</td>
+      <td style="white-space:nowrap"><label><input type="checkbox" data-a="${r.idx - 1}" ${r.accepted ? 'checked' : ''}> 已验收</label></td></tr>`).join('')
+      : '<tr><td colspan="7" class="empty">没有符合筛选的日志</td></tr>');
+  $('#accInfo').textContent = `已验收 ${RES.rows.filter((r) => r.accepted).length} / ${RES.rows.length}`;
+  $('#viewInfo').textContent = `筛出 ${list.length.toLocaleString()} 条`;
+  $('#accView').disabled = !list.length;
+  $('#pager').innerHTML = pages > 1 ? `<button class="btn line sm" data-p="1" ${view.page === 1 ? 'disabled' : ''}>首页</button><button class="btn line sm" data-p="${view.page - 1}" ${view.page === 1 ? 'disabled' : ''}>上一页</button>
+    <span>第 ${view.page} / ${pages} 页（每页 ${PAGE} 条）</span><button class="btn line sm" data-p="${view.page + 1}" ${view.page === pages ? 'disabled' : ''}>下一页</button><button class="btn line sm" data-p="${pages}" ${view.page === pages ? 'disabled' : ''}>末页</button>` : '';
+}
+$('#pager').addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; view.page = +b.dataset.p; renderDetail(); $('#detailBox').scrollIntoView(); });
+$('#resTbl').addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.r !== undefined) { RES.rows[+t.dataset.r].cat = t.value; saveEdits(); renderTables(); return; }
+  if (t.dataset.a !== undefined) { RES.rows[+t.dataset.a].accepted = t.checked; saveEdits(); $('#accInfo').textContent = `已验收 ${RES.rows.filter((r) => r.accepted).length} / ${RES.rows.length}`; }
+});
+$('#accView').onclick = () => { for (const r of filtered()) r.accepted = true; saveEdits(); renderDetail(); };
+$('#csvBtn').onclick = () => download('analysis_result.csv', C.toCsv(['序号', '时间', '级别', '日志', '分类', '命中关键字', '知识库建议', '相似组', '已验收'],
+  filtered().map((r) => [r.idx, C.fmtTime(r.time), r.level || '', r.line, r.cat, r.hit, r.kb, r.group, r.accepted ? '是' : '否'])), 'text/csv');
+
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------- back to top ----------
+const toTop = $('#toTop');
+addEventListener('scroll', () => toTop.classList.toggle('show', scrollY > 600), { passive: true });
+toTop.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+// ---------- start ----------
+renderKB(); renderRules();
+const savedLogs = load(LS.logs, '');
+if (savedLogs) {
+  $('#rawLogs').value = savedLogs; rawInfo(); lastText = savedLogs;
+  try { RES = run(savedLogs.split(/\r?\n/), load(LS.edits, null)); } catch { RES = null; }
+}
+renderRes();
+tab(load(LS.tab, RES ? 's4' : 's3'));
+})();
 </script>
 </body>
 </html>
