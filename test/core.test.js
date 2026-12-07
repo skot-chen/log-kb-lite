@@ -125,3 +125,26 @@ test('page escapes log text and docs/ matches web/', () => {
     assert.equal(fs.readFileSync(path.join(root, 'docs', f), 'utf8'), fs.readFileSync(path.join(root, 'web', f), 'utf8'), `docs/${f} is out of date: run npm run sync`);
   }
 });
+
+test('English: findings, sample and default rules are in English; Chinese sample unchanged', () => {
+  const zhLines = C.sampleLogs();
+  C.setLang('en');
+  try {
+    const lines = C.sampleLogs();
+    assert.equal(lines.length, zhLines.length, 'same number of sample lines');
+    assert.doesNotMatch(lines.join('\n'), /[一-鿿]/);
+    const res = C.analyze(lines, { rules: C.defaultRules(), kb: ['VDI agent 503 timeout restart the vdi-agent service'] });
+    assert.ok(!res.groups.some((g) => /[一-鿿]/.test(g.cat) && g.cat !== C.UNCAT));
+    const ins = C.insights(res, C.timeline(res.rows));
+    assert.match(ins[0].text, /^Error spike 2026-09-17 10:30–11:00/);
+    assert.doesNotMatch(ins.map((x) => x.text).join(' '), /[一-鿿]/);
+    assert.equal(C.analyze(['2026-09-17 10:00:00 INFO kafka consumer group billing poll 3 records'], { rules: C.defaultRules() }).rows[0].cat, C.UNCAT);
+  } finally { C.setLang('zh'); }
+  assert.deepEqual(C.sampleLogs(), zhLines);
+});
+
+test('page: every data-en / data-en-ph text is English, and the language button exists', () => {
+  const html = fs.readFileSync(path.join(root, 'web/index.html'), 'utf8');
+  assert.match(html, /id="langBtn"/);
+  for (const m of html.matchAll(/data-en(?:-ph)?="([^"]*)"/g)) assert.ok(m[1].trim() && !/[一-鿿]/.test(m[1]), 'bad: ' + m[1]);
+});

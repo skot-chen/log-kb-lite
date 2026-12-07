@@ -5,6 +5,8 @@
 
 **在线使用：** [https://skot-chen.github.io/log-kb-lite/](https://skot-chen.github.io/log-kb-lite/) —— 进去点「加载示例日志」→「开始分析」，10 秒看完效果。
 
+**中 / EN**：右上角按钮切换中英文，示例日志、默认规则、知识库和结论都会一起换（English: [open in English](https://skot-chen.github.io/log-kb-lite/?lang=en)）。
+
 ## 它能做什么
 
 | 功能 | 说明 |

@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
 
+  // Output language for findings and the sample: 'zh' (default) or 'en'.
+  let LANG = 'zh';
+  const T = (zh, en) => (LANG === 'en' ? en : zh);
+  function setLang(l) { LANG = l === 'en' ? 'en' : 'zh'; }
+  /** Internal value for lines no rule matched (the page shows it translated). */
+  const UNCAT = '未分类';
+
   const LEVELS = ['FATAL', 'ERROR', 'WARN', 'INFO', 'DEBUG'];
   const LEVEL_ALIAS = { CRITICAL: 'FATAL', CRIT: 'FATAL', EMERG: 'FATAL', ALERT: 'FATAL', PANIC: 'FATAL', ERR: 'ERROR', SEVERE: 'ERROR', WARNING: 'WARN', NOTICE: 'INFO', TRACE: 'DEBUG', 错误: 'ERROR', 严重: 'FATAL', 警告: 'WARN', 信息: 'INFO' };
   const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -126,7 +133,7 @@
       if (!p.time && prev && /^\s+(at\s|\.\.\.|File\s|Caused by|\w+(\.\w+)+Exception)/.test(raw)) { prev.extra = (prev.extra || 0) + 1; continue; }
       // rules look at the message, not the time / level prefix (so "error" does not match every [ERROR] line)
       const low = p.msg.toLowerCase();
-      let cat = '未分类', hit = '';
+      let cat = UNCAT, hit = '';
       for (const r of compiled) {
         const t = r.tests.find((x) => x.test(p.msg, low));
         if (t) { cat = r.cat; hit = t.kw; break; }
@@ -143,7 +150,7 @@
       if (p.time) { if (!g.first || p.time < g.first) g.first = p.time; if (!g.last || p.time > g.last) g.last = p.time; }
       let kb = null;
       // only problem lines get a knowledge-base suggestion
-      if (kbMatch && (cat !== '未分类' || p.level === 'ERROR' || p.level === 'FATAL' || p.level === 'WARN')) {
+      if (kbMatch && (cat !== UNCAT || p.level === 'ERROR' || p.level === 'FATAL' || p.level === 'WARN')) {
         if (!kbCache.has(p.tpl)) kbCache.set(p.tpl, kbMatch(p.msg));
         kb = kbCache.get(p.tpl);
       }
@@ -201,9 +208,9 @@
     const byCat = {}, byLevel = {};
     for (const r of rows) { byCat[r.cat] = (byCat[r.cat] || 0) + 1; byLevel[r.level || '-'] = (byLevel[r.level || '-'] || 0) + 1; }
     const errors = (byLevel.ERROR || 0) + (byLevel.FATAL || 0);
-    const unclassifiedGroups = res.groups.filter((g) => g.cat === '未分类');
+    const unclassifiedGroups = res.groups.filter((g) => g.cat === UNCAT);
     return {
-      total: rows.length, classified: rows.filter((r) => r.cat !== '未分类').length, errors, warns: byLevel.WARN || 0,
+      total: rows.length, classified: rows.filter((r) => r.cat !== UNCAT).length, errors, warns: byLevel.WARN || 0,
       groups: res.groups.length, byCat, byLevel, withKb: rows.filter((r) => r.kb).length,
       unclassifiedGroups: unclassifiedGroups.length, topUnclassified: unclassifiedGroups.slice(0, 5),
     };
@@ -220,7 +227,7 @@
     return out;
   }
 
-  const sizeText = (ms) => (ms >= 86400e3 ? ms / 86400e3 + ' 天' : ms >= 3600e3 ? ms / 3600e3 + ' 小时' : ms / 60e3 + ' 分钟');
+  const sizeText = (ms) => (ms >= 86400e3 ? ms / 86400e3 + T(' 天', ' day') : ms >= 3600e3 ? ms / 3600e3 + T(' 小时', ' hour') : ms / 60e3 + T(' 分钟', ' min'));
 
   /**
    * Plain-language findings for the result page, all computed from the data.
@@ -241,10 +248,11 @@
         for (const r of inWin) cnt[r.group] = (cnt[r.group] || 0) + 1;
         const topId = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
         const g = topId && res.groups.find((x) => x.id === +topId[0]);
-        const times = med > 0 ? `，是平时（每 ${sizeText(tl.size)}约 ${med} 条）的 ${Math.round(peak / med)} 倍` : '，平时几乎没有';
+        const times = med > 0 ? T(`，是平时（每 ${sizeText(tl.size)}约 ${med} 条）的 ${Math.round(peak / med)} 倍`, `, ${Math.round(peak / med)}× the usual (about ${med} per ${sizeText(tl.size)})`) : T('，平时几乎没有', ', usually almost none');
         out.push({
           kind: 'bad', from: w.from, to: w.to, group: g ? g.id : undefined,
-          text: `${fmtTime(w.from)}–${fmtTime(w.to, false)} ${useErr ? '错误' : '日志量'}突增：共 ${inWin.length} 条，最高每 ${sizeText(tl.size)} ${peak} 条${times}。${g ? `最多的是「${g.tpl}」（${topId[1]} 条）。` : ''}`,
+          text: T(`${fmtTime(w.from)}–${fmtTime(w.to, false)} ${useErr ? '错误' : '日志量'}突增：共 ${inWin.length} 条，最高每 ${sizeText(tl.size)} ${peak} 条${times}。${g ? `最多的是「${g.tpl}」（${topId[1]} 条）。` : ''}`,
+            `${useErr ? 'Error' : 'Log volume'} spike ${fmtTime(w.from)}–${fmtTime(w.to, false)}: ${inWin.length} lines, up to ${peak} per ${sizeText(tl.size)}${times}.${g ? ` Most common: "${g.tpl}" (${topId[1]}).` : ''}`),
         });
       }
     }
@@ -252,18 +260,20 @@
     const errN = rows.filter((r) => isErr(r.level)).length;
     if (errGroups.length) {
       const g = errGroups[0];
-      out.push({ kind: 'warn', group: g.id, text: `出现最多的错误：「${g.tpl}」${g.n} 次，占全部错误的 ${Math.round((g.n / errN) * 100)}%。${g.kb ? `知识库建议：${g.kb}` : '知识库里没有相近的处理办法，处理后建议补一条。'}` });
+      out.push({ kind: 'warn', group: g.id, text: T(`出现最多的错误：「${g.tpl}」${g.n} 次，占全部错误的 ${Math.round((g.n / errN) * 100)}%。${g.kb ? `知识库建议：${g.kb}` : '知识库里没有相近的处理办法，处理后建议补一条。'}`,
+        `Most frequent error: "${g.tpl}", ${g.n} times, ${Math.round((g.n / errN) * 100)}% of all errors. ${g.kb ? `Knowledge base: ${g.kb}` : 'Nothing similar in the knowledge base; add an entry once it is solved.'}`) });
     }
     const fatal = res.groups.filter((g) => g.levels.FATAL);
-    if (fatal.length) out.push({ kind: 'bad', group: fatal[0].id, text: `有 ${fatal.reduce((a, g) => a + (g.levels.FATAL || 0), 0)} 条 FATAL（最严重级别），例如「${fatal[0].tpl}」。` });
-    const unAll = res.groups.filter((g) => g.cat === '未分类');
+    if (fatal.length) out.push({ kind: 'bad', group: fatal[0].id, text: T(`有 ${fatal.reduce((a, g) => a + (g.levels.FATAL || 0), 0)} 条 FATAL（最严重级别），例如「${fatal[0].tpl}」。`, `${fatal.reduce((a, g) => a + (g.levels.FATAL || 0), 0)} FATAL lines (the most severe level), e.g. "${fatal[0].tpl}".`) });
+    const unAll = res.groups.filter((g) => g.cat === UNCAT);
     const unBad = unAll.filter((g) => ['FATAL', 'ERROR', 'WARN'].includes(g.level));
     const un = unBad.length ? unBad : unAll.filter((g) => g.level !== 'DEBUG');
     if (un.length) {
       const lines = un.reduce((a, g) => a + g.n, 0);
-      out.push({ kind: 'info', group: un[0].id, text: `${un.length} 组日志（${lines} 行）${unBad.length ? '是错误/警告，但' : ''}没被任何分类规则命中，最大的一组是「${un[0].tpl}」（${un[0].n} 行）。可以在「相似日志」里一键建分类。` });
+      out.push({ kind: 'info', group: un[0].id, text: T(`${un.length} 组日志（${lines} 行）${unBad.length ? '是错误/警告，但' : ''}没被任何分类规则命中，最大的一组是「${un[0].tpl}」（${un[0].n} 行）。可以在「相似日志」里一键建分类。`,
+        `${un.length} groups (${lines} lines) ${unBad.length ? 'are errors / warnings but ' : ''}match no category rule; the biggest is "${un[0].tpl}" (${un[0].n} lines). Use "New category" in Similar logs.`) });
     }
-    if (!tl) out.push({ kind: 'info', text: '没认出日志里的时间，所以没有时间线。支持 2026-09-17 10:02:03、Sep 17 10:02:03、[17/Sep/2026:10:02:03] 这类格式。' });
+    if (!tl) out.push({ kind: 'info', text: T('没认出日志里的时间，所以没有时间线。支持 2026-09-17 10:02:03、Sep 17 10:02:03、[17/Sep/2026:10:02:03] 这类格式。', 'No timestamps recognised, so there is no timeline. Supported: 2026-09-17 10:02:03, Sep 17 10:02:03, [17/Sep/2026:10:02:03] and similar.') });
     return out;
   }
 
@@ -303,7 +313,7 @@
       () => `DEBUG [kafka] consumer group billing poll ${Math.floor(rnd() * 500)} records`,
       () => `WARN  [pg] slow query ${(1 + rnd() * 1.5).toFixed(1)}s table=orders`,
       () => `WARN  [auth] login failed for user u${100 + Math.floor(rnd() * 900)}: wrong password`,
-      () => `INFO  用户咨询 计费账单如何对账 ticket=${5000 + Math.floor(rnd() * 999)}`,
+      () => { const n = 5000 + Math.floor(rnd() * 999); return T(`INFO  用户咨询 计费账单如何对账 ticket=${n}`, `INFO  user question: how to reconcile the bill ticket=${n}`); },
     ];
     const incident = [
       () => `ERROR [vdi-agent] error 503 timeout host=vdi-${Math.floor(rnd() * 40)} after ${3000 + Math.floor(rnd() * 2000)}ms`,
@@ -315,7 +325,7 @@
       () => 'ERROR [es] cluster health red: 3 unassigned shards',
       () => 'ERROR [cert] SSL certificate expired for portal.example.com',
       () => `FATAL [billing] java.lang.NullPointerException at InvoiceService.close(InvoiceService.java:${100 + Math.floor(rnd() * 50)})`,
-      () => '云桌面卡顿 CPU 92% 用户反馈',
+      () => T('云桌面卡顿 CPU 92% 用户反馈', 'cloud desktop lagging CPU 92% user report'),
     ];
     const out = [];
     for (let s = 0; s < 6 * 3600; s += 20 + Math.floor(rnd() * 70)) {
@@ -330,6 +340,13 @@
   }
 
   /** Starting rules: order matters, the first rule that matches wins. */
+  const DEFAULT_RULES_EN = [
+    { cat: 'Bug / blocker', kws: ['bug', 'blocker', 'deadlock', 'NullPointerException', 'exception'] },
+    { cat: 'Outage', kws: ['503', '504', 'timeout', 'timed out', 'unavailable', 'health red', 'expired', 'lagging', 'outage'] },
+    { cat: 'Account security', kws: ['login failed', 'wrong password', 'locked', 'denied'] },
+    { cat: 'Performance', kws: ['slow query', 'consumer lag', 'disk', 'memory'] },
+    { cat: 'Questions', kws: ['user question', 'how to'] },
+  ];
   const DEFAULT_RULES = [
     { cat: 'Bug阻塞', kws: ['bug', '阻塞', 'deadlock', 'NullPointerException', 'exception'] },
     { cat: '故障类', kws: ['503', '504', '超时', 'timeout', 'timed out', 'unavailable', 'health red', 'expired', '过期', '卡顿', '失败'] },
@@ -338,7 +355,7 @@
     { cat: '咨询类', kws: ['咨询', '如何', '怎么', '计费'] },
   ];
 
-  const api = { DEFAULT_RULES, insights, windows, LEVELS, findTime, findLevel, template, parseLine, compileRules, makeKbMatcher, analyze, timeline, summary, suggestKeywords, toCsv, fmtTime, sampleLogs, bucketSize };
+  const api = { setLang, UNCAT, DEFAULT_RULES_EN, defaultRules: () => (LANG === 'en' ? DEFAULT_RULES_EN : DEFAULT_RULES), DEFAULT_RULES, insights, windows, LEVELS, findTime, findLevel, template, parseLine, compileRules, makeKbMatcher, analyze, timeline, summary, suggestKeywords, toCsv, fmtTime, sampleLogs, bucketSize };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LogCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

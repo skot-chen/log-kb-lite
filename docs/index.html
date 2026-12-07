@@ -10,6 +10,8 @@
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
 .wrap{max-width:1160px;margin:0 auto;padding:0 16px}
 .header{padding:24px 0 6px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;flex-shrink:0}
 .h1{font-size:26px;font-weight:900}
 .sub{color:var(--mute);margin-top:6px;line-height:1.7;font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(20,40,80,.06);margin:14px 0;overflow:hidden}
@@ -84,41 +86,41 @@ svg text{font-size:10px;fill:#6b7d9a}
   .h1{font-size:22px}
   .wrap{padding:0 10px}
 }
-@media print{.steps,#toTop,.noprint{display:none!important}.pane{display:block!important}}
+@media print{.lang,.steps,#toTop,.noprint{display:none!important}.pane{display:block!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="header">
-  <div class="h1">日志分析工具</div>
-  <div class="sub">把一大堆日志变成看得懂的结论：<b>什么时候出的问题、最多的是哪类错误、知识库里有没有处理办法</b>。相似的日志自动归成一组，规则命中的自动分类，人工可改可验收，最后导出 CSV。<br/>全部在浏览器里完成，日志不会上传到任何服务器。</div>
+  <div class="hrow"><div class="h1" data-en="Log Analyzer">日志分析工具</div><button class="lang" id="langBtn" type="button" aria-label="Switch language / 切换语言">EN</button></div>
+  <div class="sub" data-en="Turns a pile of logs into findings you can read: <b>when things went wrong, which errors are most common, and whether the knowledge base has a fix</b>. Similar lines are grouped, rules assign categories, you can correct and sign off each line, then export CSV.<br/>Everything runs in your browser; logs are never uploaded.">把一大堆日志变成看得懂的结论：<b>什么时候出的问题、最多的是哪类错误、知识库里有没有处理办法</b>。相似的日志自动归成一组，规则命中的自动分类，人工可改可验收，最后导出 CSV。<br/>全部在浏览器里完成，日志不会上传到任何服务器。</div>
 </div>
 
 <div class="card">
   <nav class="steps" role="tablist">
-    <button class="step" data-t="s1" role="tab">① 知识库<small>处理经验</small></button>
-    <button class="step" data-t="s2" role="tab">② 分类规则<small>关键字 → 分类</small></button>
-    <button class="step" data-t="s3" role="tab">③ 导入日志<small>文件或粘贴</small></button>
-    <button class="step" data-t="s4" role="tab">④ 分析结果<small>结论 · 时间线 · 明细</small></button>
+    <button class="step" data-t="s1" role="tab" data-en="① Knowledge base<small>known fixes</small>">① 知识库<small>处理经验</small></button>
+    <button class="step" data-t="s2" role="tab" data-en="② Rules<small>keyword → category</small>">② 分类规则<small>关键字 → 分类</small></button>
+    <button class="step" data-t="s3" role="tab" data-en="③ Import logs<small>file or paste</small>">③ 导入日志<small>文件或粘贴</small></button>
+    <button class="step" data-t="s4" role="tab" data-en="④ Results<small>findings · timeline · lines</small>">④ 分析结果<small>结论 · 时间线 · 明细</small></button>
   </nav>
 
   <!-- S1 knowledge base -->
   <section id="s1" class="pane">
     <div class="grid">
       <div class="box">
-        <h3>导入知识库（处理经验）</h3>
-        <div class="small">每行一条：问题现象 + 处理办法，例如「VDI agent 503 超时 重启 vdi-agent 服务可恢复」。分析时，错误日志会自动找最相近的一条作为建议（至少 2 个词相同才算）。支持 .md / .txt / .csv。</div>
+        <h3 data-en="Import a knowledge base (known fixes)">导入知识库（处理经验）</h3>
+        <div class="small" data-en="One entry per line: symptom + fix, e.g. &quot;VDI agent 503 timeout restart the vdi-agent service&quot;. Each error line gets the closest entry as a suggestion (at least 2 shared words). Accepts .md / .txt / .csv.">每行一条：问题现象 + 处理办法，例如「VDI agent 503 超时 重启 vdi-agent 服务可恢复」。分析时，错误日志会自动找最相近的一条作为建议（至少 2 个词相同才算）。支持 .md / .txt / .csv。</div>
         <div style="height:8px"></div>
         <input type="file" id="f1" accept=".md,.txt,.csv" multiple class="input"/>
         <div style="height:8px"></div>
-        <div class="row"><button class="btn" id="kbSample">加载示例 12 条</button><button class="btn line" id="kbClear">清空</button><button class="btn ghost" id="kbExport">导出</button></div>
+        <div class="row"><button class="btn" id="kbSample" data-en="Load 12 samples">加载示例 12 条</button><button class="btn line" id="kbClear" data-en="Clear">清空</button><button class="btn ghost" id="kbExport" data-en="Export">导出</button></div>
         <div style="height:10px"></div>
-        <div class="row"><input id="kbOne" class="input" style="flex:1;min-width:180px" placeholder="手动加一条，例：SSL 证书过期 重新签发"/><button class="btn line" id="kbAdd">添加</button></div>
+        <div class="row"><input id="kbOne" class="input" style="flex:1;min-width:180px" placeholder="手动加一条，例：SSL 证书过期 重新签发" data-en-ph="Add one, e.g. SSL certificate expired re-issue it"/><button class="btn line" id="kbAdd" data-en="Add">添加</button></div>
         <div class="msg" id="kbMsg"></div>
       </div>
       <div class="box">
-        <h3>当前知识库 <span id="kbCount" class="tag">0 条</span></h3>
-        <div id="kbList" class="log">还没有内容，导入文件或加载示例。</div>
+        <h3><span data-en="Current knowledge base">当前知识库</span> <span id="kbCount" class="tag"></span></h3>
+        <div id="kbList" class="log"></div>
       </div>
     </div>
   </section>
@@ -127,35 +129,35 @@ svg text{font-size:10px;fill:#6b7d9a}
   <section id="s2" class="pane">
     <div class="grid">
       <div class="box">
-        <h3>关键字 → 分类</h3>
+        <h3 data-en="Keyword → category">关键字 → 分类</h3>
         <div class="row" style="margin-bottom:6px">
-          <label class="small">匹配方式
+          <label class="small"><span data-en="Matching">匹配方式</span>
             <select id="matchMode" class="select" style="width:auto">
-              <option value="contains">包含（默认）</option>
-              <option value="word">整词（避免 red 命中 expired）</option>
-              <option value="regex">正则表达式</option>
+              <option value="contains" data-en="Contains (default)">包含（默认）</option>
+              <option value="word" data-en="Whole word (red won't match expired)">整词（避免 red 命中 expired）</option>
+              <option value="regex" data-en="Regular expression">正则表达式</option>
             </select></label>
         </div>
-        <div class="small">从上往下比对日志内容（不含前面的时间和级别），第一个命中的规则决定分类；都没命中就是「未分类」。关键字用逗号分开，不分大小写。</div>
+        <div class="small" data-en="Rules are checked top to bottom against the message (not the time and level in front); the first match sets the category, otherwise it stays Uncategorised. Separate keywords with commas; case doesn't matter.">从上往下比对日志内容（不含前面的时间和级别），第一个命中的规则决定分类；都没命中就是「未分类」。关键字用逗号分开，不分大小写。</div>
         <div id="rules"></div>
         <div style="height:8px"></div>
         <div class="ruleRow" style="grid-template-columns:1fr 2fr auto">
-          <input id="newCat" class="input" placeholder="新分类，例：数据库"/>
-          <input id="newKw" class="input kw" placeholder="关键字，例：deadlock,slow query"/>
-          <button class="btn" id="ruleAdd">新增</button>
+          <input id="newCat" class="input" placeholder="新分类，例：数据库" data-en-ph="New category, e.g. Database"/>
+          <input id="newKw" class="input kw" placeholder="关键字，例：deadlock,slow query" data-en-ph="Keywords, e.g. deadlock,slow query"/>
+          <button class="btn" id="ruleAdd" data-en="Add">新增</button>
         </div>
         <div class="msg" id="ruleMsg"></div>
       </div>
       <div class="box">
-        <h3>小提示</h3>
-        <div class="small">
+        <h3 data-en="Tips">小提示</h3>
+        <div class="small" data-en="• Order is priority; use ↑ ↓ to move rules.<br/>• &quot;Contains&quot; is the loosest: the keyword red also matches expired. Choose &quot;Whole word&quot; to be stricter.<br/>• Not sure which keywords to add? Analyse once; in Results → Similar logs, uncategorised groups have a &quot;New category&quot; button that fills in suggested keywords.<br/>• After changing rules, click &quot;Re-analyse&quot; on the Results tab.">
           • 顺序就是优先级，用 ↑ ↓ 调整。<br/>
           • 「包含」最宽松：关键字 red 也会命中 expired。想更准就选「整词」。<br/>
           • 不知道该加什么关键字？先分析一次，在结果页「相似日志」里，没分类的组旁边有「建分类」，会自动填好关键字建议。<br/>
           • 改完规则后到「分析结果」点「重新分析」即可。
         </div>
         <div style="height:10px"></div>
-        <button class="btn line" id="ruleReset">恢复默认 5 类</button>
+        <button class="btn line" id="ruleReset" data-en="Restore the 5 default rules">恢复默认 5 类</button>
       </div>
     </div>
   </section>
@@ -164,22 +166,22 @@ svg text{font-size:10px;fill:#6b7d9a}
   <section id="s3" class="pane">
     <div class="grid">
       <div class="box">
-        <h3>导入日志</h3>
-        <div class="small">.log / .txt / .csv 可多选，也可以直接粘贴。认得这些时间格式：2026-09-17 10:02:03、2026-09-17T10:02:03Z、Sep 17 10:02:03（syslog）、[17/Sep/2026:10:02:03 +0800]（nginx）、Unix 时间戳。Java 堆栈（at ...）会并到上一行。</div>
+        <h3 data-en="Import logs">导入日志</h3>
+        <div class="small" data-en="Pick .log / .txt / .csv files (several at once) or paste. Recognised times: 2026-09-17 10:02:03, 2026-09-17T10:02:03Z, Sep 17 10:02:03 (syslog), [17/Sep/2026:10:02:03 +0800] (nginx), Unix timestamps. Java stack lines (at ...) are joined to the line above.">.log / .txt / .csv 可多选，也可以直接粘贴。认得这些时间格式：2026-09-17 10:02:03、2026-09-17T10:02:03Z、Sep 17 10:02:03（syslog）、[17/Sep/2026:10:02:03 +0800]（nginx）、Unix 时间戳。Java 堆栈（at ...）会并到上一行。</div>
         <div style="height:8px"></div>
         <input type="file" id="f2" accept=".log,.txt,.csv" multiple class="input"/>
         <div style="height:8px"></div>
-        <textarea id="rawLogs" class="textarea" placeholder="把日志粘贴到这里，每行一条"></textarea>
+        <textarea id="rawLogs" class="textarea" placeholder="把日志粘贴到这里，每行一条" data-en-ph="Paste logs here, one line each"></textarea>
         <div class="small" id="rawInfo"></div>
         <div style="height:8px"></div>
-        <div class="row"><button class="btn" id="runBtn">开始分析</button><button class="btn ghost" id="logSample">加载示例日志（6 小时，含一次故障）</button><button class="btn line" id="logClear">清空</button></div>
+        <div class="row"><button class="btn" id="runBtn" data-en="Analyse">开始分析</button><button class="btn ghost" id="logSample" data-en="Load sample logs (6 hours with one incident)">加载示例日志（6 小时，含一次故障）</button><button class="btn line" id="logClear" data-en="Clear">清空</button></div>
         <div class="msg" id="logMsg"></div>
       </div>
       <div class="box">
-        <h3>分析设置</h3>
-        <label class="small"><input type="checkbox" id="useKB" checked/> 给错误和已分类的日志找知识库建议</label>
+        <h3 data-en="Settings">分析设置</h3>
+        <label class="small"><input type="checkbox" id="useKB" checked/> <span data-en="Suggest knowledge-base fixes for errors and categorised lines">给错误和已分类的日志找知识库建议</span></label>
         <div style="height:10px"></div>
-        <div class="small">
+        <div class="small" data-en="The analysis:<br/>1. reads each line's time and level (ERROR / WARN / INFO…)<br/>2. groups lines that differ only in numbers, IPs or IDs (&quot;similar logs&quot;)<br/>3. categorises by your rules and suggests fixes from the knowledge base<br/>4. splits time into slots and flags slots far above normal<br/><br/>50,000 lines take about 1–3 seconds. Logs over 2 MB are not saved in the browser; import them again after a refresh.">
           分析会做这几件事：<br/>
           1. 认出每行的时间和级别（ERROR / WARN / INFO…）<br/>
           2. 把只差数字、IP、ID 的日志归成同一组（「相似日志」）<br/>
@@ -193,49 +195,49 @@ svg text{font-size:10px;fill:#6b7d9a}
 
   <!-- S4 results -->
   <section id="s4" class="pane">
-    <div id="noRes" class="empty">还没有结果。去「③ 导入日志」加载示例或导入自己的日志，然后点「开始分析」。</div>
+    <div id="noRes" class="empty" data-en="No results yet. Go to &quot;③ Import logs&quot;, load the sample or your own logs, then click &quot;Analyse&quot;.">还没有结果。去「③ 导入日志」加载示例或导入自己的日志，然后点「开始分析」。</div>
     <div id="res" hidden>
       <div class="row noprint" style="justify-content:space-between;margin-bottom:10px">
         <div class="small" id="resMeta"></div>
-        <div class="row"><button class="btn line sm" id="rerun">按当前规则重新分析</button><button class="btn line sm" id="printBtn">打印 / 存 PDF</button></div>
+        <div class="row"><button class="btn line sm" id="rerun" data-en="Re-analyse with current rules">按当前规则重新分析</button><button class="btn line sm" id="printBtn" data-en="Print / save PDF">打印 / 存 PDF</button></div>
       </div>
       <div class="kpi" id="kpi"></div>
 
       <div class="box" style="margin-top:12px">
-        <h3>结论 <span class="small">（根据数据自动算出）</span></h3>
+        <h3 data-en="Findings <span class=&quot;small&quot;>(calculated from the data)</span>">结论 <span class="small">（根据数据自动算出）</span></h3>
         <ul class="ins" id="insights"></ul>
       </div>
 
       <div class="box" style="margin-top:12px" id="tlBox">
-        <h3>时间线 <span class="small" id="tlNote"></span></h3>
-        <div class="legend"><span><i style="background:var(--err)"></i>错误 ERROR/FATAL</span><span><i style="background:var(--warn)"></i>警告 WARN</span><span><i style="background:var(--gray)"></i>其他</span><span><i style="background:none;border:2px dashed var(--err)"></i>突增时段</span><span>点柱子只看那一段</span></div>
+        <h3><span data-en="Timeline">时间线</span> <span class="small" id="tlNote"></span></h3>
+        <div class="legend"><span><i style="background:var(--err)"></i><span data-en="Error ERROR/FATAL">错误 ERROR/FATAL</span></span><span><i style="background:var(--warn)"></i><span data-en="Warning WARN">警告 WARN</span></span><span><i style="background:var(--gray)"></i><span data-en="Other">其他</span></span><span><i style="background:none;border:2px dashed var(--err)"></i><span data-en="Spike">突增时段</span></span><span data-en="Click a bar to see that slot">点柱子只看那一段</span></div>
         <div id="tl" class="tw" style="margin-top:6px"></div>
       </div>
 
       <div class="grid" style="margin-top:12px">
-        <div class="box"><h3>按分类</h3><div class="tw"><table class="table" id="catTbl"></table></div></div>
-        <div class="box"><h3>按级别</h3><div class="tw"><table class="table" id="lvTbl"></table></div></div>
+        <div class="box"><h3 data-en="By category">按分类</h3><div class="tw"><table class="table" id="catTbl"></table></div></div>
+        <div class="box"><h3 data-en="By level">按级别</h3><div class="tw"><table class="table" id="lvTbl"></table></div></div>
       </div>
 
       <div class="box" style="margin-top:12px">
-        <h3>相似日志 TOP <span class="small">只差数字 / IP / ID 的算一组；&lt;NUM&gt; &lt;IP&gt; &lt;*&gt; 是被替换掉的变化部分</span></h3>
+        <h3 data-en="Top similar logs <span class=&quot;small&quot;>lines that differ only in numbers / IPs / IDs form one group; &amp;lt;NUM&amp;gt; &amp;lt;IP&amp;gt; &amp;lt;*&amp;gt; mark the parts that vary</span>">相似日志 TOP <span class="small">只差数字 / IP / ID 的算一组；&lt;NUM&gt; &lt;IP&gt; &lt;*&gt; 是被替换掉的变化部分</span></h3>
         <div class="tw"><table class="table" id="grpTbl"></table></div>
-        <div class="row" style="margin-top:8px"><button class="btn line sm" id="grpMore"></button><button class="btn ghost sm" id="grpCsv">导出相似日志 CSV</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn line sm" id="grpMore"></button><button class="btn ghost sm" id="grpCsv" data-en="Export similar logs CSV">导出相似日志 CSV</button></div>
       </div>
 
       <div class="box" style="margin-top:12px" id="detailBox">
-        <h3>明细与验收 <span class="tag" id="accInfo"></span></h3>
+        <h3><span data-en="Lines &amp; sign-off">明细与验收</span> <span class="tag" id="accInfo"></span></h3>
         <div class="filters">
-          <div class="fld"><label for="fCat">分类</label><select id="fCat" class="select"></select></div>
-          <div class="fld"><label for="fLv">级别</label><select id="fLv" class="select"></select></div>
-          <div class="fld"><label for="fAcc">验收</label><select id="fAcc" class="select"><option value="">全部</option><option value="no">未验收</option><option value="yes">已验收</option></select></div>
-          <div class="fld q"><label for="fQ">搜索</label><input id="fQ" class="input" placeholder="日志里的任意文字"/></div>
-          <div class="fld"><button class="btn line" id="fReset">清除筛选</button></div>
+          <div class="fld"><label for="fCat" data-en="Category">分类</label><select id="fCat" class="select"></select></div>
+          <div class="fld"><label for="fLv" data-en="Level">级别</label><select id="fLv" class="select"></select></div>
+          <div class="fld"><label for="fAcc" data-en="Sign-off">验收</label><select id="fAcc" class="select"><option value="" data-en="All">全部</option><option value="no" data-en="Not signed off">未验收</option><option value="yes" data-en="Signed off">已验收</option></select></div>
+          <div class="fld q"><label for="fQ" data-en="Search">搜索</label><input id="fQ" class="input" placeholder="日志里的任意文字" data-en-ph="Any text in the log line"/></div>
+          <div class="fld"><button class="btn line" id="fReset" data-en="Clear filters">清除筛选</button></div>
         </div>
         <div class="chips" id="chips"></div>
         <div class="row" style="margin-top:10px">
-          <button class="btn sm" id="accView">把筛出来的都标为已验收</button>
-          <button class="btn ghost sm" id="csvBtn">导出明细 CSV</button>
+          <button class="btn sm" id="accView" data-en="Sign off all filtered lines">把筛出来的都标为已验收</button>
+          <button class="btn ghost sm" id="csvBtn" data-en="Export lines CSV">导出明细 CSV</button>
           <span class="small" id="viewInfo"></span>
         </div>
         <div class="tw" style="margin-top:8px"><table class="table" id="resTbl"></table></div>
@@ -244,19 +246,20 @@ svg text{font-size:10px;fill:#6b7d9a}
     </div>
   </section>
 </div>
-<div class="sub" style="padding-bottom:30px">所有数据只在本机浏览器里。示例日志和知识库都是虚构的。</div>
+<div class="sub" style="padding-bottom:30px" data-en="All data stays in this browser. Sample logs and knowledge base are made up.">所有数据只在本机浏览器里。示例日志和知识库都是虚构的。</div>
 </div>
-<button id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+<button id="toTop" title="回到顶部 / Back to top" aria-label="回到顶部 / Back to top">↑</button>
+
 
 <script src="core.js"></script>
 <script>
 (function () {
 'use strict';
 const C = window.LogCore;
-const LS = { kb: 'lk_kb_v2', rules: 'lk_rules_v3', mode: 'lk_mode_v3', useKB: 'lk_usekb_v3', logs: 'lk_logs_v3', edits: 'lk_edits_v3', tab: 'lk_tab_v3' };
+const LS = { kb: 'lk_kb_v2', rules: 'lk_rules_v3', mode: 'lk_mode_v3', useKB: 'lk_usekb_v3', logs: 'lk_logs_v3', edits: 'lk_edits_v3', tab: 'lk_tab_v3', lang: 'lk_lang' };
 const MAX_STORE = 2 * 1024 * 1024;
 const PAGE = 100;
-const UNCAT = '未分类';
+const UNCAT = C.UNCAT;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + '%' : '-');
@@ -268,13 +271,33 @@ function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); 
 function drop(key) { try { localStorage.removeItem(key); } catch {} }
 function say(id, text, kind) { const el = $(id); el.textContent = text; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 
+// ---------- language ----------
+const qLang = new URLSearchParams(location.search).get('lang');
+let LANG = qLang === 'en' || qLang === 'zh' ? qLang : (load(LS.lang, null) || (/^zh/i.test(navigator.language) ? 'zh' : 'en'));
+const t = (zh, en) => (LANG === 'en' ? en : zh);
+const catLabel = (c) => (c === UNCAT ? t('未分类', 'Uncategorised') : c);
+const lvLabel = (l) => (l === '-' || !l ? t('无级别', 'None') : l);
+function applyLang() {
+  C.setLang(LANG);
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+  document.title = t('日志分析工具 · log-kb-lite', 'Log Analyzer · log-kb-lite');
+  document.querySelectorAll('[data-en]').forEach((el) => {
+    if (el.dataset.zh == null) el.dataset.zh = el.innerHTML;
+    el.innerHTML = LANG === 'en' ? el.dataset.en : el.dataset.zh;
+  });
+  document.querySelectorAll('[data-en-ph]').forEach((el) => {
+    if (el.dataset.zhPh == null) el.dataset.zhPh = el.placeholder;
+    el.placeholder = LANG === 'en' ? el.dataset.enPh : el.dataset.zhPh;
+  });
+  $('#langBtn').textContent = LANG === 'en' ? '中文' : 'EN';
+}
+
 // two-click confirm for destructive buttons (no blocking dialogs)
 function confirmClick(btn, fn) {
-  const label = btn.textContent;
   btn.addEventListener('click', () => {
-    if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; fn(); return; }
-    btn.dataset.armed = '1'; btn.textContent = '再点一次确认';
-    setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; } }, 3000);
+    if (btn.dataset.armed) { btn.innerHTML = btn.dataset.armed; delete btn.dataset.armed; fn(); return; }
+    btn.dataset.armed = btn.innerHTML; btn.textContent = t('再点一次确认', 'Click again to confirm');
+    setTimeout(() => { if (btn.dataset.armed) { btn.innerHTML = btn.dataset.armed; delete btn.dataset.armed; } }, 3000);
   });
 }
 
@@ -288,90 +311,95 @@ document.querySelectorAll('.step').forEach((s) => s.addEventListener('click', ()
 function goDetail() { renderFilters(); renderDetail(); $('#detailBox').scrollIntoView({ behavior: 'smooth' }); }
 
 // ---------- knowledge base ----------
-const SAMPLE_KB = [
-  'VDI agent 503 超时 重启 vdi-agent 服务可恢复', 'Kafka consumer lag 堆积 检查 partition 与消费速率', 'ES cluster red 分片未分配 重启异常节点',
-  'PG slow query 超 2s 需加索引', 'PG deadlock 死锁 检查事务顺序 缩短事务', '登录失败 账号锁定 重置密码', 'login failed wrong password 多次失败 检查是否被暴力破解',
-  '云桌面卡顿 CPU 85% 扩容或迁移', '网关 upstream timed out 检查后端服务和代理', 'SSL certificate expired 证书过期 重新签发', 'NullPointerException 空指针 提研发单 附堆栈',
-  '计费账单异常 对账流程',
-];
+const SAMPLE_KB = {
+  zh: ['VDI agent 503 超时 重启 vdi-agent 服务可恢复', 'Kafka consumer lag 堆积 检查 partition 与消费速率', 'ES cluster red 分片未分配 重启异常节点',
+    'PG slow query 超 2s 需加索引', 'PG deadlock 死锁 检查事务顺序 缩短事务', '登录失败 账号锁定 重置密码', 'login failed wrong password 多次失败 检查是否被暴力破解',
+    '云桌面卡顿 CPU 85% 扩容或迁移', '网关 upstream timed out 检查后端服务和代理', 'SSL certificate expired 证书过期 重新签发', 'NullPointerException 空指针 提研发单 附堆栈',
+    '计费账单异常 对账流程'],
+  en: ['VDI agent 503 timeout restart the vdi-agent service', 'Kafka consumer lag backlog check partitions and consumer speed', 'ES cluster red unassigned shards restart the bad node',
+    'PG slow query over 2s add an index', 'PG deadlock check transaction order and keep transactions short', 'account locked after failed logins reset the password', 'login failed wrong password many times check for brute force',
+    'cloud desktop lagging CPU 85% scale up or migrate', 'gateway upstream timed out check the backend service and proxy', 'SSL certificate expired re-issue it', 'NullPointerException file a dev ticket with the stack trace',
+    'bill does not match usage follow the reconciliation steps'],
+};
+const sampleKb = () => SAMPLE_KB[LANG].slice();
 const kb = () => load(LS.kb, []);
-function setKB(a, note) { if (!save(LS.kb, a)) return say('#kbMsg', '浏览器存储满了，没保存成功', 'err'); renderKB(); markStale(); if (note) say('#kbMsg', note, 'ok'); }
+function setKB(a, note) { if (!save(LS.kb, a)) return say('#kbMsg', t('浏览器存储满了，没保存成功', 'Browser storage is full; not saved'), 'err'); renderKB(); markStale(); if (note) say('#kbMsg', note, 'ok'); }
 function renderKB() {
   const a = kb();
-  $('#kbCount').textContent = a.length + ' 条';
-  $('#kbList').textContent = a.length ? a.map((x, i) => `${i + 1}. ${x}`).join('\n') : '还没有内容，导入文件或加载示例。';
+  $('#kbCount').textContent = a.length + t(' 条', a.length === 1 ? ' entry' : ' entries');
+  $('#kbList').textContent = a.length ? a.map((x, i) => `${i + 1}. ${x}`).join('\n') : t('还没有内容，导入文件或加载示例。', 'Empty. Import a file or load the samples.');
 }
-$('#kbSample').onclick = () => setKB(SAMPLE_KB.slice(), '已加载 12 条示例');
-confirmClick($('#kbClear'), () => setKB([], '已清空'));
-$('#kbExport').onclick = () => { const a = kb(); if (!a.length) return say('#kbMsg', '知识库是空的', 'err'); download('knowledge.txt', a.join('\n'), 'text/plain'); };
-$('#kbAdd').onclick = () => { const v = $('#kbOne').value.trim(); if (!v) return; setKB([...kb(), v], '已添加'); $('#kbOne').value = ''; };
+$('#kbSample').onclick = () => setKB(sampleKb(), t('已加载 12 条示例', 'Loaded 12 samples'));
+confirmClick($('#kbClear'), () => setKB([], t('已清空', 'Cleared')));
+$('#kbExport').onclick = () => { const a = kb(); if (!a.length) return say('#kbMsg', t('知识库是空的', 'The knowledge base is empty'), 'err'); download('knowledge.txt', a.join('\n'), 'text/plain'); };
+$('#kbAdd').onclick = () => { const v = $('#kbOne').value.trim(); if (!v) return; setKB([...kb(), v], t('已添加', 'Added')); $('#kbOne').value = ''; };
 $('#kbOne').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#kbAdd').click(); });
 $('#f1').addEventListener('change', async (e) => {
   const a = kb(); let n = 0;
-  for (const f of e.target.files) for (const s of (await f.text()).split(/\r?\n/)) { const t = s.replace(/^\s*(?:[-*#>]+|\d+[.)、])\s*/, '').trim(); if (t) { a.push(t); n++; } }
-  setKB(a, `导入 ${n} 条`); e.target.value = '';
+  for (const f of e.target.files) for (const s of (await f.text()).split(/\r?\n/)) { const x = s.replace(/^\s*(?:[-*#>]+|\d+[.)、])\s*/, '').trim(); if (x) { a.push(x); n++; } }
+  setKB(a, t(`导入 ${n} 条`, `Imported ${n}`)); e.target.value = '';
 });
 
 // ---------- rules ----------
-const rules = () => load(LS.rules, null) || C.DEFAULT_RULES.map((r) => ({ cat: r.cat, kws: r.kws.slice() }));
+const rules = () => load(LS.rules, null) || C.defaultRules().map((r) => ({ cat: r.cat, kws: r.kws.slice() }));
 function setRules(r) { save(LS.rules, r); renderRules(); markStale(); }
 function renderRules() {
   $('#rules').innerHTML = rules().map((r, i) => `<div class="ruleRow">
-    <input class="input" data-i="${i}" data-f="cat" value="${esc(r.cat)}" aria-label="分类名">
-    <input class="input kw" data-i="${i}" data-f="kws" value="${esc(r.kws.join(','))}" aria-label="关键字">
-    <button class="btn line sm" data-i="${i}" data-m="-1" title="上移">↑</button><button class="btn line sm" data-i="${i}" data-m="1" title="下移">↓</button><button class="btn line sm" data-i="${i}" data-del="1">删除</button></div>`).join('');
+    <input class="input" data-i="${i}" data-f="cat" value="${esc(r.cat)}" aria-label="${t('分类名', 'Category')}">
+    <input class="input kw" data-i="${i}" data-f="kws" value="${esc(r.kws.join(','))}" aria-label="${t('关键字', 'Keywords')}">
+    <button class="btn line sm" data-i="${i}" data-m="-1" title="${t('上移', 'Move up')}">↑</button><button class="btn line sm" data-i="${i}" data-m="1" title="${t('下移', 'Move down')}">↓</button><button class="btn line sm" data-i="${i}" data-del="1">${t('删除', 'Delete')}</button></div>`).join('');
 }
 $('#rules').addEventListener('change', (e) => {
-  const t = e.target; if (!t.dataset.f) return;
-  const r = rules(); const i = +t.dataset.i;
-  if (t.dataset.f === 'cat') r[i].cat = t.value.trim() || r[i].cat; else r[i].kws = t.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+  const x = e.target; if (!x.dataset.f) return;
+  const r = rules(); const i = +x.dataset.i;
+  if (x.dataset.f === 'cat') r[i].cat = x.value.trim() || r[i].cat; else r[i].kws = x.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
   setRules(r);
 });
 $('#rules').addEventListener('click', (e) => {
-  const t = e.target.closest('button'); if (!t) return;
-  const r = rules(); const i = +t.dataset.i;
-  if (t.dataset.del) r.splice(i, 1);
-  else { const j = i + +t.dataset.m; if (j < 0 || j >= r.length) return; [r[i], r[j]] = [r[j], r[i]]; }
+  const x = e.target.closest('button'); if (!x) return;
+  const r = rules(); const i = +x.dataset.i;
+  if (x.dataset.del) r.splice(i, 1);
+  else { const j = i + +x.dataset.m; if (j < 0 || j >= r.length) return; [r[i], r[j]] = [r[j], r[i]]; }
   setRules(r);
 });
 $('#ruleAdd').onclick = () => {
   const cat = $('#newCat').value.trim(), kws = $('#newKw').value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
-  if (!cat) return say('#ruleMsg', '先填分类名', 'err');
-  if (!kws.length) return say('#ruleMsg', '至少填一个关键字', 'err');
+  if (!cat) return say('#ruleMsg', t('先填分类名', 'Enter a category name first'), 'err');
+  if (!kws.length) return say('#ruleMsg', t('至少填一个关键字', 'Enter at least one keyword'), 'err');
   const r = rules(); const ex = r.find((x) => x.cat === cat);
   if (ex) ex.kws = [...new Set([...ex.kws, ...kws])]; else r.push({ cat, kws });
-  setRules(r); say('#ruleMsg', `已保存「${cat}」。到「④ 分析结果」点「重新分析」生效`, 'ok');
+  setRules(r); say('#ruleMsg', t(`已保存「${cat}」。到「④ 分析结果」点「重新分析」生效`, `Saved "${cat}". Click "Re-analyse" on ④ Results to apply it`), 'ok');
   $('#newCat').value = ''; $('#newKw').value = '';
 };
-confirmClick($('#ruleReset'), () => { drop(LS.rules); renderRules(); markStale(); say('#ruleMsg', '已恢复默认 5 类', 'ok'); });
+confirmClick($('#ruleReset'), () => { drop(LS.rules); renderRules(); markStale(); say('#ruleMsg', t('已恢复默认 5 类', 'Restored the 5 default rules'), 'ok'); });
 $('#matchMode').value = load(LS.mode, 'contains');
 $('#matchMode').onchange = () => { save(LS.mode, $('#matchMode').value); markStale(); };
 $('#useKB').checked = load(LS.useKB, true);
 $('#useKB').onchange = () => { save(LS.useKB, $('#useKB').checked); markStale(); };
 
 // ---------- logs ----------
-function rawInfo() { const v = $('#rawLogs').value; const n = v ? v.split(/\r?\n/).filter((s) => s.trim()).length : 0; $('#rawInfo').textContent = n ? `${n.toLocaleString()} 行，${Math.max(1, Math.round(v.length / 1024))} KB` : ''; }
+function rawInfo() { const v = $('#rawLogs').value; const n = v ? v.split(/\r?\n/).filter((s) => s.trim()).length : 0; $('#rawInfo').textContent = n ? t(`${n.toLocaleString()} 行，`, `${n.toLocaleString()} lines, `) + `${Math.max(1, Math.round(v.length / 1024))} KB` : ''; }
 $('#rawLogs').addEventListener('input', rawInfo);
 $('#f2').addEventListener('change', async (e) => {
   let txt = '';
   for (const f of e.target.files) txt += (await f.text()).replace(/\s+$/, '') + '\n';
   $('#rawLogs').value = ($('#rawLogs').value.replace(/\s+$/, '') + '\n' + txt).trim();
-  e.target.value = ''; rawInfo(); say('#logMsg', '已导入，点「开始分析」', 'ok');
+  e.target.value = ''; rawInfo(); say('#logMsg', t('已导入，点「开始分析」', 'Imported. Click "Analyse"'), 'ok');
 });
 $('#logSample').onclick = () => {
   $('#rawLogs').value = C.sampleLogs().join('\n'); rawInfo();
-  const addKb = !kb().length; if (addKb) setKB(SAMPLE_KB.slice());
-  say('#logMsg', `已加载示例日志${addKb ? '（知识库是空的，也加载了示例知识库）' : ''}，点「开始分析」`, 'ok');
+  const addKb = !kb().length; if (addKb) setKB(sampleKb());
+  say('#logMsg', t(`已加载示例日志${addKb ? '（知识库是空的，也加载了示例知识库）' : ''}，点「开始分析」`, `Sample logs loaded${addKb ? ' (the knowledge base was empty, so the sample one was loaded too)' : ''}. Click "Analyse"`), 'ok');
 };
-confirmClick($('#logClear'), () => { $('#rawLogs').value = ''; rawInfo(); drop(LS.logs); drop(LS.edits); RES = null; renderRes(); say('#logMsg', '已清空', 'ok'); });
+confirmClick($('#logClear'), () => { $('#rawLogs').value = ''; rawInfo(); drop(LS.logs); drop(LS.edits); RES = null; lastText = null; renderRes(); say('#logMsg', t('已清空', 'Cleared'), 'ok'); });
 
 // ---------- analysis ----------
 let RES = null; // { rows, groups, tl, ins, at, ms, stale }
 let lastText = null;
 const view = { cat: '', lv: '', acc: '', q: '', group: 0, from: null, to: null, page: 1, grpAll: false };
 
-function metaText() { return RES ? `分析于 ${C.fmtTime(RES.at)} · ${RES.rows.length.toLocaleString()} 条日志 · 用时 ${RES.ms} ms` : ''; }
-function renderMeta() { if (RES) $('#resMeta').innerHTML = esc(metaText()) + (RES.stale ? ' · <b style="color:#a8650a">规则或知识库改过了，点「重新分析」生效</b>' : ''); }
+function metaText() { return RES ? t(`分析于 ${C.fmtTime(RES.at)} · ${RES.rows.length.toLocaleString()} 条日志 · 用时 ${RES.ms} ms`, `Analysed ${C.fmtTime(RES.at)} · ${RES.rows.length.toLocaleString()} lines · ${RES.ms} ms`) : ''; }
+function renderMeta() { if (RES) $('#resMeta').innerHTML = esc(metaText()) + (RES.stale ? ` · <b style="color:#a8650a">${t('规则或知识库改过了，点「重新分析」生效', 'Rules or knowledge base changed; click "Re-analyse" to apply')}</b>` : ''); }
 function markStale() { if (RES) { RES.stale = true; renderMeta(); } }
 
 function run(lines, edits) {
@@ -388,12 +416,12 @@ function run(lines, edits) {
 function analyzeNow() {
   const text = $('#rawLogs').value;
   const lines = text.split(/\r?\n/);
-  if (!lines.some((s) => s.trim())) { tab('s3'); return say('#logMsg', '还没有日志：导入文件、粘贴，或加载示例', 'err'); }
-  say('#logMsg', '分析中…');
+  if (!lines.some((s) => s.trim())) { tab('s3'); return say('#logMsg', t('还没有日志：导入文件、粘贴，或加载示例', 'No logs yet: import a file, paste, or load the sample'), 'err'); }
+  say('#logMsg', t('分析中…', 'Analysing…'));
   $('#runBtn').disabled = true;
   setTimeout(() => {
     try {
-      // same logs as before → keep the manual category changes and acceptance
+      // same logs as before → keep the manual category changes and sign-offs
       const keep = RES && text === lastText ? editsOf(RES) : null;
       RES = run(lines, keep);
       lastText = text;
@@ -401,9 +429,10 @@ function analyzeNow() {
       if (!stored) drop(LS.logs);
       if (keep) saveEdits(); else drop(LS.edits);
       if (!keep) Object.assign(view, { cat: '', lv: '', acc: '', q: '', group: 0, from: null, to: null, page: 1, grpAll: false });
-      say('#logMsg', `完成：${RES.rows.length.toLocaleString()} 条，用时 ${RES.ms} ms${stored ? '' : '（日志较大，没存进浏览器，刷新后需要重新导入）'}`, 'ok');
+      say('#logMsg', t(`完成：${RES.rows.length.toLocaleString()} 条，用时 ${RES.ms} ms${stored ? '' : '（日志较大，没存进浏览器，刷新后需要重新导入）'}`,
+        `Done: ${RES.rows.length.toLocaleString()} lines in ${RES.ms} ms${stored ? '' : ' (too large to save in the browser; import again after a refresh)'}`), 'ok');
       renderRes(); tab('s4'); window.scrollTo(0, 0);
-    } catch (err) { say('#logMsg', '分析出错：' + err.message, 'err'); }
+    } catch (err) { say('#logMsg', t('分析出错：', 'Analysis failed: ') + err.message, 'err'); }
     $('#runBtn').disabled = false;
   }, 30);
 }
@@ -427,26 +456,27 @@ function renderRes() {
   renderMeta(); renderKpi(); renderIns(); renderTl(); renderTables(); renderGroups(); renderFilters(); renderDetail();
 }
 
+function spanText(ms) {
+  return ms >= 86400e3 ? (ms / 86400e3).toFixed(1) + t(' 天', ' days') : ms >= 3600e3 ? (ms / 3600e3).toFixed(1) + t(' 小时', ' hours') : Math.max(1, Math.round(ms / 60e3)) + t(' 分钟', ' min');
+}
 function renderKpi() {
   const rows = RES.rows, tl = RES.tl;
   const err = rows.filter((r) => isErr(r.level)).length;
   const cls = rows.filter((r) => r.cat !== UNCAT).length;
-  const span = tl ? tl.last - tl.first : 0;
-  const spanTxt = !tl ? '无时间' : span >= 86400e3 ? (span / 86400e3).toFixed(1) + ' 天' : span >= 3600e3 ? (span / 3600e3).toFixed(1) + ' 小时' : Math.max(1, Math.round(span / 60e3)) + ' 分钟';
   const k = [
-    ['日志条数', rows.length.toLocaleString(), tl ? `${tl.timed.toLocaleString()} 条认出了时间` : '没认出时间'],
-    ['错误', err.toLocaleString(), '占 ' + pct(err, rows.length)],
-    ['已分类', pct(cls, rows.length), `${cls.toLocaleString()} 条命中规则`],
-    ['相似日志组', RES.groups.length, '归并后要看的种类'],
-    ['时间跨度', spanTxt, tl ? `${C.fmtTime(tl.first)} 起` : '—'],
+    [t('日志条数', 'Lines'), rows.length.toLocaleString(), tl ? t(`${tl.timed.toLocaleString()} 条认出了时间`, `${tl.timed.toLocaleString()} with a timestamp`) : t('没认出时间', 'No timestamps found')],
+    [t('错误', 'Errors'), err.toLocaleString(), t('占 ', '') + pct(err, rows.length) + t('', ' of lines')],
+    [t('已分类', 'Categorised'), pct(cls, rows.length), t(`${cls.toLocaleString()} 条命中规则`, `${cls.toLocaleString()} lines matched a rule`)],
+    [t('相似日志组', 'Similar-log groups'), RES.groups.length, t('归并后要看的种类', 'kinds of lines to look at')],
+    [t('时间跨度', 'Time span'), tl ? spanText(tl.last - tl.first) : t('无时间', 'None'), tl ? t(`${C.fmtTime(tl.first)} 起`, `from ${C.fmtTime(tl.first)}`) : '—'],
   ];
   $('#kpi').innerHTML = k.map(([a, b, c]) => `<div class="box"><div class="small">${a}</div><b>${esc(b)}</b><div class="hint">${esc(c)}</div></div>`).join('');
 }
 
 function renderIns() {
-  const kinds = { bad: '注意', warn: '重点', info: '提示' };
-  const list = RES.ins.length ? RES.ins : [{ kind: 'info', text: '没发现明显异常：没有突增时段，也没有错误日志。' }];
-  $('#insights').innerHTML = list.map((x, i) => `<li class="${x.kind}"><span class="kind">${kinds[x.kind]}</span>${esc(x.text)}${x.from ? `<a data-ins="${i}" data-act="time">看这一段</a>` : ''}${x.group ? `<a data-ins="${i}" data-act="group">看这组明细</a>` : ''}</li>`).join('');
+  const kinds = { bad: t('注意', 'Alert'), warn: t('重点', 'Key'), info: t('提示', 'Tip') };
+  const list = RES.ins.length ? RES.ins : [{ kind: 'info', text: t('没发现明显异常：没有突增时段，也没有错误日志。', 'Nothing unusual: no spikes and no error lines.') }];
+  $('#insights').innerHTML = list.map((x, i) => `<li class="${x.kind}"><span class="kind">${kinds[x.kind]}</span>${esc(x.text)}${x.from ? `<a data-ins="${i}" data-act="time">${t('看这一段', 'Show this period')}</a>` : ''}${x.group ? `<a data-ins="${i}" data-act="group">${t('看这组明细', 'Show these lines')}</a>` : ''}</li>`).join('');
 }
 $('#insights').addEventListener('click', (e) => {
   const a = e.target.closest('a[data-ins]'); if (!a) return;
@@ -468,7 +498,7 @@ function renderTl() {
   const sameDay = tl.first.toDateString() === tl.last.toDateString();
   const lbl = (d) => (tl.size >= 86400e3 ? `${d.getMonth() + 1}/${d.getDate()}` : (sameDay ? '' : `${d.getMonth() + 1}/${d.getDate()} `) + C.fmtTime(d, false));
   const every = Math.ceil(b.length / (sameDay ? 10 : 6));
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="每段时间的日志数量">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('每段时间的日志数量', 'Log lines per time slot')}">`;
   for (const f of [0, 0.5, 1]) { const v = Math.round(max * f); s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#edf1f7"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${v}</text>`; }
   b.forEach((x, i) => {
     const x0 = L + i * bw + 1, w = Math.max(1, bw - 2);
@@ -477,13 +507,14 @@ function renderTl() {
       if (!x[k]) continue; const y1 = y(acc + x[k]), y0 = y(acc); g += `<rect x="${x0}" y="${y1}" width="${w}" height="${Math.max(0.5, y0 - y1)}" fill="${c}"/>`; acc += x[k];
     }
     if (spike.has(x.t.getTime())) g += `<rect x="${x0 - 1}" y="${T}" width="${w + 2}" height="${H - T - B}" fill="none" stroke="var(--err)" stroke-dasharray="4 3" stroke-width="1.5"/>`;
-    const tip = `${lbl(x.t)}–${C.fmtTime(new Date(x.t.getTime() + tl.size), false)}：共 ${x.total} 条，错误 ${x.ERROR}，警告 ${x.WARN}`;
+    const tip = `${lbl(x.t)}–${C.fmtTime(new Date(x.t.getTime() + tl.size), false)}` + t(`：共 ${x.total} 条，错误 ${x.ERROR}，警告 ${x.WARN}`, `: ${x.total} lines, ${x.ERROR} errors, ${x.WARN} warnings`);
     s += `<g class="chart-bar" data-i="${i}"><title>${esc(tip)}</title><rect x="${x0}" y="${T}" width="${w}" height="${H - T - B}" fill="transparent"/>${g}</g>`;
     if (i % every === 0) s += `<text x="${x0 + w / 2}" y="${H - 6}" text-anchor="middle">${esc(lbl(x.t))}</text>`;
   });
   $('#tl').innerHTML = s + '</svg>';
-  const size = tl.size >= 86400e3 ? tl.size / 86400e3 + ' 天' : tl.size >= 3600e3 ? tl.size / 3600e3 + ' 小时' : tl.size / 60e3 + ' 分钟';
-  $('#tlNote').textContent = `每根柱子 = ${size}${tl.timed < RES.rows.length ? `；${RES.rows.length - tl.timed} 条没认出时间的不在图里` : ''}`;
+  const size = tl.size >= 86400e3 ? tl.size / 86400e3 + t(' 天', ' day') : tl.size >= 3600e3 ? tl.size / 3600e3 + t(' 小时', ' hour') : tl.size / 60e3 + t(' 分钟', ' min');
+  const miss = RES.rows.length - tl.timed;
+  $('#tlNote').textContent = t(`每根柱子 = ${size}`, `each bar = ${size}`) + (miss > 0 ? t(`；${miss} 条没认出时间的不在图里`, `; ${miss} lines without a timestamp are not shown`) : '');
 }
 $('#tl').addEventListener('click', (e) => {
   const g = e.target.closest('.chart-bar'); if (!g) return;
@@ -499,10 +530,11 @@ function renderTables() {
     const c = (cat[r.cat] = cat[r.cat] || { n: 0, err: 0 }); c.n++; if (isErr(r.level)) c.err++;
     lv[r.level || '-'] = (lv[r.level || '-'] || 0) + 1;
   }
-  $('#catTbl').innerHTML = '<tr><th>分类</th><th class="num">条数</th><th class="num">占比</th><th class="num">其中错误</th><th></th></tr>' +
-    Object.entries(cat).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v.n}</td><td class="num">${pct(v.n, n)}</td><td class="num">${v.err}</td><td><a href="#" data-cat="${esc(k)}">看明细</a></td></tr>`).join('');
-  $('#lvTbl').innerHTML = '<tr><th>级别</th><th class="num">条数</th><th class="num">占比</th><th></th></tr>' +
-    [...C.LEVELS, '-'].filter((k) => lv[k]).map((k) => `<tr><td><span class="lv ${k}">${k === '-' ? '无级别' : k}</span></td><td class="num">${lv[k]}</td><td class="num">${pct(lv[k], n)}</td><td><a href="#" data-lv="${esc(k)}">看明细</a></td></tr>`).join('');
+  const show = t('看明细', 'Show');
+  $('#catTbl').innerHTML = `<tr><th>${t('分类', 'Category')}</th><th class="num">${t('条数', 'Lines')}</th><th class="num">${t('占比', 'Share')}</th><th class="num">${t('其中错误', 'Errors')}</th><th></th></tr>` +
+    Object.entries(cat).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${esc(catLabel(k))}</td><td class="num">${v.n}</td><td class="num">${pct(v.n, n)}</td><td class="num">${v.err}</td><td><a href="#" data-cat="${esc(k)}">${show}</a></td></tr>`).join('');
+  $('#lvTbl').innerHTML = `<tr><th>${t('级别', 'Level')}</th><th class="num">${t('条数', 'Lines')}</th><th class="num">${t('占比', 'Share')}</th><th></th></tr>` +
+    [...C.LEVELS, '-'].filter((k) => lv[k]).map((k) => `<tr><td><span class="lv ${k}">${lvLabel(k)}</span></td><td class="num">${lv[k]}</td><td class="num">${pct(lv[k], n)}</td><td><a href="#" data-lv="${esc(k)}">${show}</a></td></tr>`).join('');
 }
 for (const id of ['#catTbl', '#lvTbl']) $(id).addEventListener('click', (e) => {
   const a = e.target.closest('a'); if (!a) return; e.preventDefault();
@@ -513,16 +545,16 @@ for (const id of ['#catTbl', '#lvTbl']) $(id).addEventListener('click', (e) => {
 function renderGroups() {
   const tpls = RES.groups.map((x) => x.tpl);
   const gs = view.grpAll ? RES.groups : RES.groups.slice(0, 15);
-  $('#grpTbl').innerHTML = '<tr><th class="num">次数</th><th>级别</th><th>分类</th><th>日志模板</th><th>首次 / 最后</th><th>知识库建议</th><th></th></tr>' +
+  $('#grpTbl').innerHTML = `<tr><th class="num">${t('次数', 'Count')}</th><th>${t('级别', 'Level')}</th><th>${t('分类', 'Category')}</th><th>${t('日志模板', 'Template')}</th><th>${t('首次 / 最后', 'First / last')}</th><th>${t('知识库建议', 'Knowledge base')}</th><th></th></tr>` +
     gs.map((g) => {
       const kws = g.cat === UNCAT ? C.suggestKeywords(g.tpl, 3, tpls) : [];
-      return `<tr><td class="num">${g.n}</td><td><span class="lv ${g.level}">${g.level === '-' ? '无' : g.level}</span></td><td style="white-space:nowrap">${esc(g.cat)}</td>
+      return `<tr><td class="num">${g.n}</td><td><span class="lv ${g.level}">${lvLabel(g.level)}</span></td><td style="white-space:nowrap">${esc(catLabel(g.cat))}</td>
       <td class="mono" style="min-width:240px">${esc(g.tpl)}</td><td style="white-space:nowrap">${g.first ? esc(C.fmtTime(g.first, false)) + ' / ' + esc(C.fmtTime(g.last, false)) : '-'}</td>
       <td style="min-width:150px">${g.kb ? esc(g.kb) : '<span class="small">—</span>'}</td>
-      <td style="white-space:nowrap"><button class="btn line sm" data-g="${g.id}">看明细</button>${kws.length ? ` <button class="btn ghost sm" data-new="${g.id}" title="用 ${esc(kws.join(', '))} 新建分类">建分类</button>` : ''}</td></tr>`;
+      <td style="white-space:nowrap"><button class="btn line sm" data-g="${g.id}">${t('看明细', 'Show')}</button>${kws.length ? ` <button class="btn ghost sm" data-new="${g.id}" title="${esc(t('用 ', 'Use ') + kws.join(', ') + t(' 新建分类', ' for a new category'))}">${t('建分类', 'New category')}</button>` : ''}</td></tr>`;
     }).join('');
   $('#grpMore').hidden = RES.groups.length <= 15;
-  $('#grpMore').textContent = view.grpAll ? '收起' : `显示全部 ${RES.groups.length} 组`;
+  $('#grpMore').textContent = view.grpAll ? t('收起', 'Show fewer') : t(`显示全部 ${RES.groups.length} 组`, `Show all ${RES.groups.length} groups`);
 }
 $('#grpMore').onclick = () => { view.grpAll = !view.grpAll; renderGroups(); };
 $('#grpTbl').addEventListener('click', (e) => {
@@ -532,22 +564,22 @@ $('#grpTbl').addEventListener('click', (e) => {
   const tpls = RES.groups.map((x) => x.tpl);
   $('#newCat').value = ''; $('#newKw').value = C.suggestKeywords(g.tpl, 3, tpls).join(',');
   tab('s2'); $('#newCat').focus();
-  say('#ruleMsg', `关键字已按「${g.tpl}」填好，起个分类名再点「新增」`, 'ok');
+  say('#ruleMsg', t(`关键字已按「${g.tpl}」填好，起个分类名再点「新增」`, `Keywords filled in from "${g.tpl}". Name the category and click "Add"`), 'ok');
 });
-$('#grpCsv').onclick = () => download('log_groups.csv', C.toCsv(['次数', '级别', '分类', '日志模板', '首次', '最后', '知识库建议', '示例原文'],
-  RES.groups.map((g) => [g.n, g.level, g.cat, g.tpl, C.fmtTime(g.first), C.fmtTime(g.last), g.kb || '', g.sample])), 'text/csv');
+$('#grpCsv').onclick = () => download('log_groups.csv', C.toCsv(t('次数,级别,分类,日志模板,首次,最后,知识库建议,示例原文', 'Count,Level,Category,Template,First,Last,Knowledge base,Example line').split(','),
+  RES.groups.map((g) => [g.n, g.level, catLabel(g.cat), g.tpl, C.fmtTime(g.first), C.fmtTime(g.last), g.kb || '', g.sample])), 'text/csv');
 
 // ---------- detail ----------
 function resetView() { Object.assign(view, { cat: '', lv: '', acc: '', q: '', group: 0, from: null, to: null, page: 1 }); }
 function renderFilters() {
-  $('#fCat').innerHTML = '<option value="">全部</option>' + catNames().map((c) => `<option ${c === view.cat ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  $('#fCat').innerHTML = `<option value="">${t('全部', 'All')}</option>` + catNames().map((c) => `<option value="${esc(c)}" ${c === view.cat ? 'selected' : ''}>${esc(catLabel(c))}</option>`).join('');
   const lvs = [...C.LEVELS, '-'].filter((l) => RES.rows.some((r) => (r.level || '-') === l));
-  $('#fLv').innerHTML = '<option value="">全部</option>' + lvs.map((l) => `<option value="${l}" ${l === view.lv ? 'selected' : ''}>${l === '-' ? '无级别' : l}</option>`).join('');
+  $('#fLv').innerHTML = `<option value="">${t('全部', 'All')}</option>` + lvs.map((l) => `<option value="${l}" ${l === view.lv ? 'selected' : ''}>${lvLabel(l)}</option>`).join('');
   $('#fAcc').value = view.acc; $('#fQ').value = view.q;
   const chips = [];
-  if (view.group) { const g = RES.groups.find((x) => x.id === view.group); chips.push(['group', '相似组：' + (g ? (g.tpl.length > 60 ? g.tpl.slice(0, 60) + '…' : g.tpl) : view.group)]); }
-  if (view.from) chips.push(['time', `时间：${C.fmtTime(view.from)}–${C.fmtTime(view.to, false)}`]);
-  $('#chips').innerHTML = chips.map(([k, t]) => `<span class="chip">${esc(t)}<button data-chip="${k}" aria-label="去掉这个筛选">×</button></span>`).join('');
+  if (view.group) { const g = RES.groups.find((x) => x.id === view.group); chips.push(['group', t('相似组：', 'Group: ') + (g ? (g.tpl.length > 60 ? g.tpl.slice(0, 60) + '…' : g.tpl) : view.group)]); }
+  if (view.from) chips.push(['time', t('时间：', 'Time: ') + `${C.fmtTime(view.from)}–${C.fmtTime(view.to, false)}`]);
+  $('#chips').innerHTML = chips.map(([k, x]) => `<span class="chip">${esc(x)}<button data-chip="${k}" aria-label="${t('去掉这个筛选', 'Remove this filter')}">×</button></span>`).join('');
 }
 $('#chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.chip === 'group') view.group = 0; else view.from = view.to = null; view.page = 1; renderFilters(); renderDetail(); });
 $('#fCat').onchange = () => { view.cat = $('#fCat').value; view.page = 1; renderDetail(); };
@@ -562,35 +594,36 @@ function filtered() {
     && (!view.acc || (view.acc === 'yes') === r.accepted) && (!view.group || r.group === view.group)
     && (!view.from || (r.time && r.time >= view.from && r.time < view.to)) && (!q || r.line.toLowerCase().includes(q)));
 }
+const accText = () => t(`已验收 ${RES.rows.filter((r) => r.accepted).length} / ${RES.rows.length}`, `Signed off ${RES.rows.filter((r) => r.accepted).length} / ${RES.rows.length}`);
 function renderDetail() {
   const list = filtered();
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   if (view.page > pages) view.page = pages;
   const part = list.slice((view.page - 1) * PAGE, view.page * PAGE);
   const cats = catNames();
-  $('#resTbl').innerHTML = '<tr><th class="num">#</th><th>时间</th><th>级别</th><th>日志</th><th>分类</th><th>知识库建议</th><th>验收</th></tr>' +
+  $('#resTbl').innerHTML = `<tr><th class="num">#</th><th>${t('时间', 'Time')}</th><th>${t('级别', 'Level')}</th><th>${t('日志', 'Log line')}</th><th>${t('分类', 'Category')}</th><th>${t('知识库建议', 'Knowledge base')}</th><th>${t('验收', 'Sign-off')}</th></tr>` +
     (part.length ? part.map((r) => `<tr><td class="num">${r.idx}</td><td style="white-space:nowrap">${r.time ? esc(C.fmtTime(r.time, false)) : '-'}</td>
       <td><span class="lv ${r.level || ''}">${r.level || '-'}</span></td>
-      <td class="mono" style="min-width:260px">${esc(r.line)}${r.extra ? `<div class="extra">+ ${r.extra} 行堆栈</div>` : ''}${r.hit ? `<div class="extra">命中关键字：${esc(r.hit)}</div>` : ''}</td>
-      <td><select class="select" data-r="${r.idx - 1}" style="min-width:96px" aria-label="分类">${cats.map((c) => `<option ${c === r.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></td>
+      <td class="mono" style="min-width:260px">${esc(r.line)}${r.extra ? `<div class="extra">${t(`+ ${r.extra} 行堆栈`, `+ ${r.extra} stack lines`)}</div>` : ''}${r.hit ? `<div class="extra">${t('命中关键字：', 'Matched keyword: ')}${esc(r.hit)}</div>` : ''}</td>
+      <td><select class="select" data-r="${r.idx - 1}" style="min-width:96px" aria-label="${t('分类', 'Category')}">${cats.map((c) => `<option value="${esc(c)}" ${c === r.cat ? 'selected' : ''}>${esc(catLabel(c))}</option>`).join('')}</select></td>
       <td style="min-width:160px">${r.kb ? esc(r.kb) : '<span class="small">—</span>'}</td>
-      <td style="white-space:nowrap"><label><input type="checkbox" data-a="${r.idx - 1}" ${r.accepted ? 'checked' : ''}> 已验收</label></td></tr>`).join('')
-      : '<tr><td colspan="7" class="empty">没有符合筛选的日志</td></tr>');
-  $('#accInfo').textContent = `已验收 ${RES.rows.filter((r) => r.accepted).length} / ${RES.rows.length}`;
-  $('#viewInfo').textContent = `筛出 ${list.length.toLocaleString()} 条`;
+      <td style="white-space:nowrap"><label><input type="checkbox" data-a="${r.idx - 1}" ${r.accepted ? 'checked' : ''}> ${t('已验收', 'Signed off')}</label></td></tr>`).join('')
+      : `<tr><td colspan="7" class="empty">${t('没有符合筛选的日志', 'No lines match the filters')}</td></tr>`);
+  $('#accInfo').textContent = accText();
+  $('#viewInfo').textContent = t(`筛出 ${list.length.toLocaleString()} 条`, `${list.length.toLocaleString()} lines shown`);
   $('#accView').disabled = !list.length;
-  $('#pager').innerHTML = pages > 1 ? `<button class="btn line sm" data-p="1" ${view.page === 1 ? 'disabled' : ''}>首页</button><button class="btn line sm" data-p="${view.page - 1}" ${view.page === 1 ? 'disabled' : ''}>上一页</button>
-    <span>第 ${view.page} / ${pages} 页（每页 ${PAGE} 条）</span><button class="btn line sm" data-p="${view.page + 1}" ${view.page === pages ? 'disabled' : ''}>下一页</button><button class="btn line sm" data-p="${pages}" ${view.page === pages ? 'disabled' : ''}>末页</button>` : '';
+  $('#pager').innerHTML = pages > 1 ? `<button class="btn line sm" data-p="1" ${view.page === 1 ? 'disabled' : ''}>${t('首页', 'First')}</button><button class="btn line sm" data-p="${view.page - 1}" ${view.page === 1 ? 'disabled' : ''}>${t('上一页', 'Previous')}</button>
+    <span>${t(`第 ${view.page} / ${pages} 页（每页 ${PAGE} 条）`, `Page ${view.page} of ${pages} (${PAGE} per page)`)}</span><button class="btn line sm" data-p="${view.page + 1}" ${view.page === pages ? 'disabled' : ''}>${t('下一页', 'Next')}</button><button class="btn line sm" data-p="${pages}" ${view.page === pages ? 'disabled' : ''}>${t('末页', 'Last')}</button>` : '';
 }
 $('#pager').addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; view.page = +b.dataset.p; renderDetail(); $('#detailBox').scrollIntoView(); });
 $('#resTbl').addEventListener('change', (e) => {
-  const t = e.target;
-  if (t.dataset.r !== undefined) { RES.rows[+t.dataset.r].cat = t.value; saveEdits(); renderTables(); return; }
-  if (t.dataset.a !== undefined) { RES.rows[+t.dataset.a].accepted = t.checked; saveEdits(); $('#accInfo').textContent = `已验收 ${RES.rows.filter((r) => r.accepted).length} / ${RES.rows.length}`; }
+  const x = e.target;
+  if (x.dataset.r !== undefined) { RES.rows[+x.dataset.r].cat = x.value; saveEdits(); renderTables(); return; }
+  if (x.dataset.a !== undefined) { RES.rows[+x.dataset.a].accepted = x.checked; saveEdits(); $('#accInfo').textContent = accText(); }
 });
 $('#accView').onclick = () => { for (const r of filtered()) r.accepted = true; saveEdits(); renderDetail(); };
-$('#csvBtn').onclick = () => download('analysis_result.csv', C.toCsv(['序号', '时间', '级别', '日志', '分类', '命中关键字', '知识库建议', '相似组', '已验收'],
-  filtered().map((r) => [r.idx, C.fmtTime(r.time), r.level || '', r.line, r.cat, r.hit, r.kb, r.group, r.accepted ? '是' : '否'])), 'text/csv');
+$('#csvBtn').onclick = () => download('analysis_result.csv', C.toCsv(t('序号,时间,级别,日志,分类,命中关键字,知识库建议,相似组,已验收', 'No.,Time,Level,Log line,Category,Matched keyword,Knowledge base,Group,Signed off').split(','),
+  filtered().map((r) => [r.idx, C.fmtTime(r.time), r.level || '', r.line, catLabel(r.cat), r.hit, r.kb, r.group, r.accepted ? t('是', 'Yes') : t('否', 'No')])), 'text/csv');
 
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
@@ -603,7 +636,32 @@ const toTop = $('#toTop');
 addEventListener('scroll', () => toTop.classList.toggle('show', scrollY > 600), { passive: true });
 toTop.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
 
+// ---------- language switch ----------
+// The built-in samples (logs, knowledge base, default rules) follow the language; anything you typed or imported stays as it is.
+$('#langBtn').onclick = () => {
+  const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const oldSampleLogs = C.sampleLogs().join('\n');
+  const kbWasSample = sameList(kb(), SAMPLE_KB[LANG]);
+  LANG = LANG === 'en' ? 'zh' : 'en';
+  save(LS.lang, LANG);
+  applyLang();
+  if (kbWasSample) save(LS.kb, sampleKb());
+  if ($('#rawLogs').value === oldSampleLogs) { $('#rawLogs').value = C.sampleLogs().join('\n'); rawInfo(); }
+  renderKB(); renderRules();
+  for (const id of ['#kbMsg', '#ruleMsg', '#logMsg']) say(id, '');
+  const text = $('#rawLogs').value;
+  if (RES && text.trim()) {
+    const keep = text === lastText ? editsOf(RES) : null;
+    RES = run(text.split(/\r?\n/), keep);
+    lastText = text;
+    if (text.length <= MAX_STORE) save(LS.logs, text);
+    if (keep) saveEdits(); else drop(LS.edits);
+  }
+  renderRes();
+};
+
 // ---------- start ----------
+applyLang();
 renderKB(); renderRules();
 const savedLogs = load(LS.logs, '');
 if (savedLogs) {
